@@ -8,7 +8,7 @@ class KeyframeInterp(TemplateSingleOpAchievement):
     DESC = "Modify the interpolation type of keyframes"
     EXP = 5
 
-    RARITY = 5
+    RARITY = 4
 
     GOAL_VARIANTS = [1, 2, 5, 10]
 

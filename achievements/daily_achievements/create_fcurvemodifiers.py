@@ -8,7 +8,7 @@ class CreateFCurveModifiers(TemplateSingleOpAchievement):
     DESC = "Add F-curve modifiers to animated objects' transforms or attributes"
     EXP = 5
 
-    RARITY = 5
+    RARITY = 4
 
     GOAL_VARIANTS = [1, 2, 5, 10]
 

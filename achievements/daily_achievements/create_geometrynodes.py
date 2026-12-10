@@ -8,7 +8,7 @@ class CreateGeometryNodes(TemplateMultiOpAchievement):
     DESC = "Create Geometry Nodes groups on objects"
     EXP = 5
 
-    RARITY = 5
+    RARITY = 4
 
     GOAL_VARIANTS = [5, 10]
 

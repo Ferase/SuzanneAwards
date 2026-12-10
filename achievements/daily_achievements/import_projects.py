@@ -8,7 +8,7 @@ class ImportProjects(TemplateEventAchievement):
     DESC = "Apppend assets from other projects into your current project"
     EXP = 5
 
-    RARITY = 5
+    RARITY = 4
 
     GOAL_VARIANTS = [1, 2, 3]
 

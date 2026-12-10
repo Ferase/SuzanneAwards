@@ -8,7 +8,7 @@ class CreateNodesGeometry(CreateNodesShader):
     DESC = "Create, connect, or disconnect nodes in the Genometry Nodes Editor"
     EXP = 5
 
-    RARITY = 5
+    RARITY = 4
 
     GOAL_VARIANTS = [25, 50]
 

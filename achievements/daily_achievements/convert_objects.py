@@ -8,6 +8,8 @@ class ConvertObjects(TemplateSingleOpAchievement):
     DESC = "Convert objects to another type"
     EXP = 5
 
+    RARITY = 2
+
     GOAL_VARIANTS = [1, 2, 5]
 
     def __init__(self) -> None:

@@ -11,6 +11,8 @@ class MergeDistance(DailyAchievement):
     TRACKED_FIELDS = ["count"]
     INIT_VALUE: int = 0
 
+    RARITY = 4
+
     GOAL_VARIANTS = [10, 15, 20]
 
     def __init__(self) -> None:

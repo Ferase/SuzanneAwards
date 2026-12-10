@@ -4,9 +4,11 @@ from .templates.template_singleop import TemplateSingleOpAchievement
 
 class MeshInset(TemplateSingleOpAchievement):
     ID = "daily_mesh_inset"
-    NAME = "Junction"
+    NAME = "Going In"
     DESC = "Use the inset tool on meshes in Edit Mode"
     EXP = 5
+
+    RARITY = 2
 
     GOAL_VARIANTS = [10, 15, 20]
 

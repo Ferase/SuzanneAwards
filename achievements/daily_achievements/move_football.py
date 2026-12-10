@@ -10,6 +10,8 @@ class MoveFootballFields(DailyAchievement):
     TRACKED_FIELDS = ["distance"]
     INIT_VALUE: float = 0.0
 
+    RARITY = 5
+
     GOAL_VARIANTS = [
         (1100, "10"),
         (2750, "25"),

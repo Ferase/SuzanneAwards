@@ -8,6 +8,8 @@ class MeshKnife(TemplateSingleOpAchievement):
     DESC = "Use the knife tool on meshes in Edit Mode"
     EXP = 5
 
+    RARITY = 4
+
     GOAL_VARIANTS = [1, 2, 5]
 
     def __init__(self) -> None:

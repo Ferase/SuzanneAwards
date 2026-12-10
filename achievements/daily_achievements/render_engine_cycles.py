@@ -9,6 +9,8 @@ class RenderEngineCycles(RenderEngineEevee):
     DESC = "Successfully complete render jobs with the Cycles engine"
     EXP = 5
 
+    RARITY = 2
+
     GOAL_VARIANTS = [1, 2, 5]
 
     def __init__(self) -> None:

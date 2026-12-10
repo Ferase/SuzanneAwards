@@ -8,6 +8,8 @@ class CreateModifiers(TemplateSingleOpAchievement):
     DESC = "Add modifiers to objects"
     EXP = 5
 
+    RARITY = 1
+
     GOAL_VARIANTS = [10, 15, 20]
 
     def __init__(self) -> None:

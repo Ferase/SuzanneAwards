@@ -32,7 +32,7 @@ class DeleteDefaultCube(GlobalAchievement):
             if self.default_cube.select_get():
                 self._selected_cube: bool = True
                 return
-        except ReferenceError:
+        except (ReferenceError, AttributeError):
             print("[delete_defaultcube] Default cube was destroyed, trying to find it one last time...")
             self._get_default_cube()
             self._check_cube_selection()

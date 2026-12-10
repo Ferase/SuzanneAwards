@@ -8,6 +8,8 @@ class MeshSpin(TemplateSingleOpAchievement):
     DESC = "Use the spin tool on meshes in Edit Mode"
     EXP = 5
 
+    RARITY = 4
+
     GOAL_VARIANTS = [5, 10, 15]
 
     def __init__(self) -> None:

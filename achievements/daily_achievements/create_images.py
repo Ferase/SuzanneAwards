@@ -4,9 +4,11 @@ from .templates.template_singleop import TemplateSingleOpAchievement
 
 class CreateImages(TemplateSingleOpAchievement):
     ID = "daily_create_cameras"
-    NAME = "Freedom of An Empty Canvas"
+    NAME = "An Empty Canvas"
     DESC = "Create new images inside Blender"
     EXP = 5
+
+    RARITY = 3
 
     GOAL_VARIANTS = [5, 10, 15]
 

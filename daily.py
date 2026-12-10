@@ -13,7 +13,7 @@ import os
 from . import manager
 from . import state
 from . import exp
-from .achievements._base import BlenderAchievement
+from .achievements._base import BlenderAchievement, DailyAchievement
 from .achievements.daily_achievements import DAILY_ACHIEVEMENT_CLASSES
 
 # The name of the file saved to Blender's config
@@ -21,6 +21,10 @@ SAVE_FILENAME: str = "achievement_daily.json"
 
 # How many daily achievements will be chosen
 DAILY_ACHIEVEMENT_COUNT: int = 10
+
+# THe minimum and maximum rarity values for achievement appearance
+RARITY_MIN: int = 0
+RARITY_MAX: int = 4
 
 # RNG seed
 seed: int = 0
@@ -100,27 +104,57 @@ def _roll_new_day() -> None:
     # Reset seconds
     daily_seconds = 0.0
 
-    # Clear yesterday's selection entirely before repopulating - without
-    # this, old entries never go away, and a single stale False left
-    # over from a past incomplete day would permanently block
-    # all(active_ids.values()) from ever being True again
+    # Clear yesterday's selections
     active_ids = dict()
 
-    # Today's boost offer (if any) doesn't carry over - "if they skip
-    # out on it until the next day, it will be unavailable"
+    # Reset the boost offer if the user never accepted it the previous day
     boost_available = False
 
     # Generate RNG object and pick achievements from pool
     rng = get_rng()
     pool = list(DAILY_ACHIEVEMENT_CLASSES)
+
+    # Shuffle pool
     rng.shuffle(pool)
-    chosen = pool[:DAILY_ACHIEVEMENT_COUNT]
-    for cls in chosen:
-        active_ids[cls.ID] = False
+
+    # Create the final list of today's achievements
+    chosen: list[DailyAchievement] = []
+
+    # Lock everything in this loop
+    while True:
+        # Iterate through each achievement in the shuffled pool
+        for ach in pool:
+            # If we have the maximum amount of daily achievements queued, end the loop
+            if len(chosen) >= DAILY_ACHIEVEMENT_COUNT:
+                chosen = chosen[:DAILY_ACHIEVEMENT_COUNT]
+                break
+
+            # Get a random rarity value
+            rarity: int = rng.randint(RARITY_MIN, RARITY_MAX)
+
+            # If the randomly chosen rarity is less than the rarity of the current achievement from the pool, try again
+            if rarity < ach.RARITY:
+                continue
+
+            # Append the achievement
+            chosen.append(ach)
+
+        # Second check for the rare event where the full pool is exhausted and the random rarity prevented filling all slots
+        if len(chosen) >= DAILY_ACHIEVEMENT_COUNT:
+            chosen = chosen[:DAILY_ACHIEVEMENT_COUNT]
+            break
+
+        # If we have to do another pass, remove already chosen achivements from the pool quickly
+        temp_chosen_set = set(chosen)
+        pool = [ach for ach in pool if ach not in temp_chosen_set]
+
+    # Reset the active IDs
+    for ach in chosen:
+        active_ids[ach.ID] = False
 
     # Reset progress on new day
-    for cls in DAILY_ACHIEVEMENT_CLASSES:
-        state.progress.pop(cls.ID, None)
+    for ach in DAILY_ACHIEVEMENT_CLASSES:
+        state.progress.pop(ach.ID, None)
 
     # Save the current states
     state.save()

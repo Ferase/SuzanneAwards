@@ -8,6 +8,8 @@ class CreateCameras(TemplateSingleOpAchievement):
     DESC = "Create cameras"
     EXP = 5
 
+    RARITY = 1
+
     GOAL_VARIANTS = [10, 15, 20]
 
     def __init__(self) -> None:

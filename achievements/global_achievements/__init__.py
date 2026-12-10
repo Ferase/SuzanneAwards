@@ -47,6 +47,8 @@ from .time_used_250h import TimeUsed250H
 from .time_used_500h import TimeUsed500H
 from .time_used_1000h import TimeUsed1000H
 
+
+
 GLOBAL_ACHIEVEMENT_CLASSES: list[GlobalAchievement] = [
     # General
     DeleteDefaultCube,

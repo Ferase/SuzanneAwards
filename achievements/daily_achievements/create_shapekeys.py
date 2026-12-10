@@ -8,6 +8,8 @@ class CreateShapeKeys(TemplateSingleOpAchievement):
     DESC = "Add new shape keys to an object"
     EXP = 5
 
+    RARITY = 3
+
     GOAL_VARIANTS = [10, 15, 20]
 
     def __init__(self) -> None:

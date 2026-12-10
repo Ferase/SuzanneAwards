@@ -53,6 +53,9 @@ def init_achievements() -> None:
     # Grab the random seed for today
     rng = daily.get_rng()
 
+    # Ensures the achievements are sorted properly
+    temp_daily_dict: dict[str, DailyAchievement] = dict()
+
     # Instantiate adn initialize all eligable daily achievements
     for cls in DAILY_ACHIEVEMENT_CLASSES:
         # If the achievement wasn't chosen for today, skip it
@@ -75,9 +78,15 @@ def init_achievements() -> None:
         instance._on_persist = _persist
         instance._on_unlock = _notify_unlock
 
-        # Add the instance to the instance dict
-        _instances[cls.ID] = instance
+        # Add the instance to the temporary dict
+        temp_daily_dict[cls.ID] = instance
 
+    # Sort the daily achievements by rarity
+    temp_daily_dict = dict(sorted(temp_daily_dict.items(), key=lambda x: x[1].RARITY))
+
+    # Append sorted daily achievement dict to main instances dict
+    _instances = _instances | temp_daily_dict
+        
 def get_instances() -> dict:
     """Get all loaded achievement instances."""
 

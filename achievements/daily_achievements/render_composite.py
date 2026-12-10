@@ -8,6 +8,8 @@ class RenderComposite(TemplateEventAchievement):
     DESC = "Run the compositor on rendered images and frames"
     EXP = 5
 
+    RARITY = 3
+
     GOAL_VARIANTS = [25, 50, 100]
 
     def __init__(self) -> None:

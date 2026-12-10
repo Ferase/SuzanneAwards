@@ -8,6 +8,8 @@ class KeyframeInterp(TemplateSingleOpAchievement):
     DESC = "Modify the interpolation type of keyframes"
     EXP = 5
 
+    RARITY = 5
+
     GOAL_VARIANTS = [1, 2, 5, 10]
 
     def __init__(self) -> None:

@@ -12,6 +12,8 @@ class RotateCircles(DailyAchievement):
     TRACKED_FIELDS = ["distance"]
     INIT_VALUE: float = 0.0
 
+    RARITY = 5
+
     GOAL_VARIANTS = [
         (3600, "10"),
         (9000, "25"),

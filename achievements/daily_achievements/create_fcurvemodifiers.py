@@ -8,6 +8,8 @@ class CreateFCurveModifiers(TemplateSingleOpAchievement):
     DESC = "Add F-curve modifiers to animated objects' transforms or attributes"
     EXP = 5
 
+    RARITY = 5
+
     GOAL_VARIANTS = [1, 2, 5, 10]
 
     def __init__(self) -> None:

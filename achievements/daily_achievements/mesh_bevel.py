@@ -8,6 +8,8 @@ class MeshBevel(TemplateSingleOpAchievement):
     DESC = "Use the bevel function on meshes in Edit Mode"
     EXP = 5
 
+    RARITY = 2
+
     GOAL_VARIANTS = [10, 15, 25]
 
     def __init__(self) -> None:

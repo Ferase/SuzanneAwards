@@ -8,6 +8,8 @@ class DoOperations(TemplateEventAchievement):
     DESC = "Perform general actions"
     EXP = 5
 
+    RARITY = 0
+
     GOAL_VARIANTS = [50, 100, 200]
 
     def __init__(self) -> None:

@@ -70,6 +70,7 @@ from .import_projects import ImportProjects
 from .time_used import TimeUsed
 
 
+
 DAILY_ACHIEVEMENT_CLASSES: list[DailyAchievement] = [
     # General
     DoOperations,

@@ -8,6 +8,8 @@ class CreateNodesGeometry(CreateNodesShader):
     DESC = "Create, connect, or disconnect nodes in the Genometry Nodes Editor"
     EXP = 5
 
+    RARITY = 5
+
     GOAL_VARIANTS = [25, 50]
 
     def __init__(self) -> None:

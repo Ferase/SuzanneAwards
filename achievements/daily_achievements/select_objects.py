@@ -12,6 +12,8 @@ class SelectObjects(DailyAchievement):
     TRACKED_FIELDS = ["count"]
     INIT_VALUE: int = 0
 
+    RARITY = 0
+
     GOAL_VARIANTS = [25, 50, 100]
 
     def __init__(self) -> None:

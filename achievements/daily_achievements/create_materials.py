@@ -8,6 +8,8 @@ class CreateMaterials(TemplateSingleOpAchievement):
     DESC = "Create new materials"
     EXP = 5
 
+    RARITY = 0
+
     GOAL_VARIANTS = [10, 15, 20]
 
     def __init__(self) -> None:

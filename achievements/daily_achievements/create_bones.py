@@ -8,6 +8,8 @@ class CreateBones(TemplateMultiOpAchievement):
     DESC = "Add bones to an armature"
     EXP = 5
 
+    RARITY = 1
+
     GOAL_VARIANTS = [10, 15, 20]
 
     def __init__(self) -> None:

@@ -8,6 +8,8 @@ class CreateGeometryNodes(TemplateMultiOpAchievement):
     DESC = "Create Geometry Nodes groups on objects"
     EXP = 5
 
+    RARITY = 5
+
     GOAL_VARIANTS = [5, 10]
 
     def __init__(self) -> None:

@@ -8,6 +8,8 @@ class CreateArmatures(TemplateSingleOpAchievement):
     DESC = "Create armature objects"
     EXP = 5
 
+    RARITY = 0
+
     GOAL_VARIANTS = [1, 2, 5]
 
     def __init__(self) -> None:

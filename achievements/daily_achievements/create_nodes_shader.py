@@ -12,6 +12,8 @@ class CreateNodesShader(DailyAchievement):
     TRACKED_FIELDS = ["count"]
     INIT_VALUE: int = 0
 
+    RARITY = 1
+
     GOAL_VARIANTS = [25, 50]
 
     def __init__(self) -> None:

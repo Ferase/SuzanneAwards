@@ -11,11 +11,13 @@ class CreateUVUnwrap(DailyAchievement):
     DESC = "UV unwrap some mesh"
     EXP = 5
 
+    RARITY = 3
+
     GOAL_VARIANTS = [1, 2, 5]
 
     def __init__(self) -> None:
         super().__init__()
-        self.count: int = self.INIT_VALUE
+        self.count: int = 0
 
         # Placeholder
         self.goal = self.GOAL_VARIANTS[0]

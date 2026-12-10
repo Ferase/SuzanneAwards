@@ -11,6 +11,8 @@ class SaveProjects(DailyAchievement):
     TRACKED_FIELDS = ["count"]
     INIT_VALUE: int = 0
 
+    RARITY = 0
+
     GOAL_VARIANTS = [1, 2, 5]
 
     def __init__(self) -> None:

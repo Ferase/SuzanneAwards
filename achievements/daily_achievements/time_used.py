@@ -10,6 +10,8 @@ class TimeUsed(DailyAchievement):
     DESC = "Use Blender for {goal_label}"
     EXP = 5
 
+    RARITY = 0
+
     GOAL_VARIANTS = [
         (3600, "1 hour"),
         (7200, "2 hours"),

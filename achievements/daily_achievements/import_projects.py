@@ -8,6 +8,8 @@ class ImportProjects(TemplateEventAchievement):
     DESC = "Apppend assets from other projects into your current project"
     EXP = 5
 
+    RARITY = 5
+
     GOAL_VARIANTS = [1, 2, 3]
 
     def __init__(self) -> None:

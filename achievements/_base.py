@@ -164,7 +164,11 @@ class GlobalAchievement(BlenderAchievement):
 class DailyAchievement(BlenderAchievement):
     """A daily-dealed achievement that will be randomly selected at the start of each day for the suer to complete. Progress resets each day, but the EXP earned stays with the user. Daily achievements have simpler or generally easier goals."""
 
+    # Declare type as daily
     KIND: AchievementKind = AchievementKind.DAILY
+
+    # Rank complexity/rarity of the action
+    RARITY: int = 0
 
     # Possible goal variants chosen with the daily RNG system. If specified as a list of tuples, the first value is the real, tested goal and the second is a string that will replace goal_label in the description when that goal is selected
     GOAL_VARIANTS: list[tuple[Any, str] | Any] = []

@@ -2,7 +2,7 @@
 bl_info = {
     "name": "Suzanne Awards",
     "author": "Ferase",
-    "version": (0, 3),
+    "version": (0, 4),
     "blender": (4, 0, 0),
     "location": "View3D > N-Panel > Achievements",
     "description": "Adds achievements to Blender",
@@ -37,10 +37,19 @@ _modules = (preferences, playtime, ui, toast, sound, operator_poll, undo_redo_wa
 def register():
     """Register all modules and run startup routines."""
 
+    # Load user save data for all systems to use
     state.load()
+
+    # Load user experience and leveling
     exp.load()
-    daily.load()  # must run before manager.init_achievements() - see daily.py
+
+    # Load daily achievement and timer handler
+    daily.load()
+
+    # Initialize all achievements
     manager.init_achievements()
+
+    # Register each module
     for mod in _modules:
         if hasattr(mod, "register"):
             mod.register()

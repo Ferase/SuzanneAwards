@@ -8,6 +8,8 @@ class CreateNodesCompositor(CreateNodesShader):
     DESC = "Create, connect, or disconnect nodes in the Compositor"
     EXP = 5
 
+    RARITY = 3
+
     GOAL_VARIANTS = [25, 50]
 
     def __init__(self) -> None:

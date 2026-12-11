@@ -38,7 +38,7 @@ class MoveGraph(DailyAchievement):
     
         for window in wm.windows:
             for area in window.screen.areas:
-                if area.type != "GRAPH_EDITOR":
+                if area.type == "GRAPH_EDITOR":
                     return True
     
         return False

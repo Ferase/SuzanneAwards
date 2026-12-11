@@ -14,7 +14,7 @@ class CreateLoopCuts(DailyAchievement):
 
     RARITY = 1
 
-    GOAL_VARIANTS = [25, 50, 100]
+    GOAL_VARIANTS = [10, 15, 25]
 
     def __init__(self) -> None:
         super().__init__()

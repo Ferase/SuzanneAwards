@@ -1,0 +1,69 @@
+name: Build & Publish Blender Extension
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    env:
+      BLENDER_VERSION: "5.0"
+      BLENDER_MAJOR_MINOR: "5.0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Blender
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+
+      - name: Download & Extract Blender
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p blender
+          wget -q "https://blender.org{BLENDER_MAJOR_MINOR}/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          tar -xf "blender-${BLENDER_VERSION}-linux-x64.tar.xz" -C blender --strip-components=1
+
+      - name: Build Extension Archive
+        run: |
+          mkdir -p dist
+          ./blender/blender --command extension build \
+            --source-dir ./src \
+            --output-dir ./dist
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
+
+      - name: Checkout gh-pages branch
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Update Extension Repository & index.json
+        run: |
+          cp dist/*.zip gh-pages/
+          ./blender/blender --command extension server-generate \
+            --repo-dir ./gh-pages \
+            --html
+
+      - name: Commit and Push updated index.json
+        working-directory: ./gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add .
+          git commit -m "Update extension index for ${{ github.ref_name }}"
+          git push

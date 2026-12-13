@@ -12,7 +12,7 @@ jobs:
   build-and-publish:
     runs-on: ubuntu-latest
     env:
-      BLENDER_VERSION: "5.0"
+      BLENDER_VERSION: "5.0.1"
       BLENDER_MAJOR_MINOR: "5.0"
 
     steps:

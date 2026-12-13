@@ -30,7 +30,7 @@ jobs:
         if: steps.cache-blender.outputs.cache-hit != 'true'
         run: |
           mkdir -p blender
-          wget -q "https://www.blender.org/download/release/Blender{BLENDER_MAJOR_MINOR}/blender-{BLENDER_VERSION}-linux-x64.tar.xz/"
+          wget -q "https://www.blender.org/download/release/Blender${BLENDER_MAJOR_MINOR}/blender-${BLENDER_VERSION}-linux-x64.tar.xz/"
           tar -xf "blender-${BLENDER_VERSION}-linux-x64.tar.xz" -C blender --strip-components=1
 
       - name: Build Extension Archive

@@ -1,69 +1,73 @@
-name: Build & Publish Blender Extension
+name: Release extension
 
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
 
 permissions:
   contents: write
 
+env:
+  BLENDER_VERSION: "4.2.3"
+  BLENDER_SERIES: "4.2"
+  EXT_DIR: "."
+
 jobs:
-  build-and-publish:
+  release:
     runs-on: ubuntu-latest
-    env:
-      BLENDER_VERSION: "5.0.1"
-      BLENDER_MAJOR_MINOR: "5.0"
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Cache Blender
-        id: cache-blender
-        uses: actions/cache@v4
-        with:
-          path: blender
-          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
-
-      - name: Download & Extract Blender
-        if: steps.cache-blender.outputs.cache-hit != 'true'
+      - name: Check tag matches manifest version
         run: |
-          mkdir -p blender
-          wget -q "https://www.blender.org/download/release/Blender${BLENDER_MAJOR_MINOR}/blender-${BLENDER_VERSION}-linux-x64.tar.xz/"
-          tar -xf "blender-${BLENDER_VERSION}-linux-x64.tar.xz" -C blender --strip-components=1
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          MANIFEST_VERSION=$(grep -E '^version\s*=' "$EXT_DIR/blender_manifest.toml" | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "tag=$TAG_VERSION manifest=$MANIFEST_VERSION"
+          if [ "$TAG_VERSION" != "$MANIFEST_VERSION" ]; then
+            echo "::error::Tag ($TAG_VERSION) does not match blender_manifest.toml version ($MANIFEST_VERSION)"
+            exit 1
+          fi
 
-      - name: Build Extension Archive
+      - name: Download Blender
+        run: |
+          URL="https://download.blender.org/release/Blender${BLENDER_SERIES}/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          curl -fsSL "$URL" -o blender.tar.xz
+          mkdir blender && tar -xf blender.tar.xz -C blender --strip-components=1
+          echo "$PWD/blender" >> "$GITHUB_PATH"
+
+      - name: Build extension ZIP
         run: |
           mkdir -p dist
-          ./blender/blender --command extension build \
-            --source-dir ./src \
-            --output-dir ./dist
+          blender --factory-startup --background --command extension build \
+            --source-dir "$EXT_DIR" --output-dir dist
+          ls -l dist
+
+      - name: Generate index.json
+        run: |
+          # server-generate scans a directory of zips and writes index.json next to them
+          mkdir -p repo_tmp
+          cp dist/*.zip repo_tmp/
+          blender --factory-startup --background --command extension server-generate \
+            --repo-dir repo_tmp
+
+          BASE="https://github.com/${{ github.repository }}/releases/download/${GITHUB_REF_NAME}/"
+          mkdir -p site
+          jq --arg base "$BASE" \
+            '.data |= map(.archive_url = ($base + (.archive_url | ltrimstr("./"))))' \
+            repo_tmp/index.json > site/index.json
+          cat site/index.json
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*.zip
-          generate_release_notes: true
-
-      - name: Checkout gh-pages branch
-        uses: actions/checkout@v4
-        with:
-          ref: gh-pages
-          path: gh-pages
-
-      - name: Update Extension Repository & index.json
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cp dist/*.zip gh-pages/
-          ./blender/blender --command extension server-generate \
-            --repo-dir ./gh-pages \
-            --html
+          gh release create "$GITHUB_REF_NAME" dist/*.zip \
+            --title "$GITHUB_REF_NAME" --generate-notes
 
-      - name: Commit and Push updated index.json
-        working-directory: ./gh-pages
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
-          git add .
-          git commit -m "Update extension index for ${{ github.ref_name }}"
-          git push
+      - name: Publish index.json to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          keep_files: true

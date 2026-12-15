@@ -54,6 +54,7 @@ from .render_50p import Render50P
 from .render_engine_eevee import RenderEngineEevee
 from .render_engine_cycles import RenderEngineCycles
 from .render_composite import RenderComposite
+from .render_time import RenderTime
 
 # Animation
 from .keyframe_interp import KeyframeInterp
@@ -125,6 +126,7 @@ DAILY_ACHIEVEMENT_CLASSES: list[DailyAchievement] = [
     RenderEngineEevee,
     RenderEngineCycles,
     RenderComposite,
+    RenderTime,
 
     # Project
     SaveProjects,

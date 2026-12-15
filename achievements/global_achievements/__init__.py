@@ -22,6 +22,12 @@ from .create_nodes_1000 import CreateNodes1000
 
 # Rebder
 from .render_10000 import Render10000
+from .render_time_1h import RenderTime1H
+from .render_time_5h import RenderTime5H
+from .render_time_10h import RenderTime10H
+from .render_time_24h import RenderTime24H
+from .render_time_50h import RenderTime50H
+from .render_time_100h import RenderTime100H
 
 # Startup Streak
 from .startup_2d import Startup2D
@@ -68,6 +74,12 @@ GLOBAL_ACHIEVEMENT_CLASSES: list[GlobalAchievement] = [
 
     # Render
     Render10000,
+    RenderTime1H,
+    RenderTime5H,
+    RenderTime10H,
+    RenderTime24H,
+    RenderTime50H,
+    RenderTime100H,
 
     # Startup Streak
     Startup2D,

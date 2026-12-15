@@ -22,6 +22,7 @@ class AchievementKind(Enum):
     INVALID = auto()
     GLOBAL = auto()
     DAILY = auto()
+    QUESTION = auto()
 
 class BlenderAchievement:
     # Acjievement Kind
@@ -205,3 +206,16 @@ class DailyAchievement(BlenderAchievement):
             self.DESC = self.DESC.format(goal_label=self.goal_label)
         
         return
+
+
+
+class DailyQuestion(BlenderAchievement):
+    """A daily question is given each day, jsut like a daily achievement. The user presses a button on the achievement, and is asked a multiple-choice question. If they get it right, they earn a substantial amount of EXP. If not, they fail the question and must wait for the next day's question to try again."""
+
+    # Declare type as question
+    KIND: AchievementKind = AchievementKind.QUESTION
+
+    def __init__(self) -> None:
+        super().__init__()
+
+        self.failed: bool = False

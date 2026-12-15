@@ -29,6 +29,12 @@ jobs:
             exit 1
           fi
 
+      - name: Move source to fresh folder
+        run: |
+          mkdir -p src
+          shopt -s extglob
+          mv !(src) src/
+
       - name: Download Blender
         run: |
           URL="https://download.blender.org/release/Blender${BLENDER_SERIES}/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
@@ -40,7 +46,7 @@ jobs:
         run: |
           mkdir -p dist
           blender --factory-startup --background --command extension build \
-            --source-dir "$EXT_DIR" --output-dir dist
+            --source-dir "$EXT_DIR/src" --output-dir dist
           ls -l dist
 
       - name: Generate index.json

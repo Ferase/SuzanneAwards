@@ -36,6 +36,7 @@ from ..events import AchievementEvent
 _frame_count: int = 0
 _render_engine: str = ""
 _render_format: str = ""
+_render_duration_seconds: int = 0
 _resolution_percentage: int = 100
 
 
@@ -43,26 +44,30 @@ _resolution_percentage: int = 100
 def _reset_properties() -> None:
     """Resets tracked render properties. Used after a render has completed to avoid storing stale values."""
 
-    global _frame_count, _render_engine, _render_format, _resolution_percentage
+    global _frame_count, _render_engine, _render_format, _render_duration_seconds, _resolution_percentage
 
     _frame_count = 0
     _render_engine = ""
     _render_format = ""
+    _render_duration_seconds = 0
     _resolution_percentage = 100
 
 def _on_render_init(dummy) -> None:
     """Fires whenever a render job starts."""
 
-    global _frame_count, _render_engine, _render_format, _resolution_percentage
+    global _frame_count, _render_engine, _render_format, _render_duration_seconds, _resolution_percentage
 
     # Grab current render properties
     _frame_count = 0
     _render_engine = bpy.context.scene.render.engine
     _render_format = bpy.context.scene.render.image_settings.file_format
+    _render_duration_seconds = 0
     _resolution_percentage = bpy.context.scene.render.resolution_percentage
 
     # Emit event
     manager.handle_event(AchievementEvent(type="render_start"))
+
+    bpy.app.timers.register(tick, first_interval=1.0)
 
 def _on_render_write(dummy) -> None:
     """Fires whenever a render job writes an image. Fires regardless of if the render is a single image or FFMpeg movie render."""
@@ -78,13 +83,16 @@ def _on_render_complete(dummy) -> None:
     
     Also sends the render's properties in the extra values. """
 
-    global _frame_count, _render_engine, _render_format, _resolution_percentage
+    global _frame_count, _render_engine, _render_format, _render_duration_seconds, _resolution_percentage
+
+    bpy.app.timers.unregister(tick)
 
     # Emit event with properties
     manager.handle_event(AchievementEvent(type="render_complete", extra={
         "frames": _frame_count + 1,
         "render_engine": _render_engine,
         "render_format": _render_format,
+        "render_duration_seconds": _render_duration_seconds,
         "resolution_percentage": _resolution_percentage
     }))
 
@@ -96,13 +104,16 @@ def _on_render_cancel(dummy) -> None:
     
     Also sends the render's properties in the extra values. """
 
-    global _frame_count, _render_engine, _render_format, _resolution_percentage
+    global _frame_count, _render_engine, _render_format, _render_duration_seconds, _resolution_percentage
+
+    bpy.app.timers.unregister(tick)
 
     # Emit event with properties
     manager.handle_event(AchievementEvent(type="render_cancel", extra={
         "frames": _frame_count,
         "render_engine": _render_engine,
         "render_format": _render_format,
+        "render_duration_seconds": _render_duration_seconds,
         "resolution_percentage": _resolution_percentage
     }))
 
@@ -128,6 +139,12 @@ def _on_composite_cancel(dummy) -> None:
     manager.handle_event(AchievementEvent(type="composite_cancel"))
 
 
+
+def tick():
+    global _render_duration_seconds
+    _render_duration_seconds += 1
+
+    return 1.0
 
 def register():
     """Register handlers."""

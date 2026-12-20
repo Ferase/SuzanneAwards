@@ -408,10 +408,15 @@ def unregister():
     if bpy.app.timers.is_registered(_tick):
         bpy.app.timers.unregister(_tick)
 
-    if _icon_image is not None:
-        bpy.data.images.remove(_icon_image)
+    try:
+        if _icon_image is not None:
+            bpy.data.images.remove(_icon_image)
+            _icon_image = None
+        _icon_texture = None
+    except ReferenceError:
         _icon_image = None
-    _icon_texture = None
+        _icon_texture = None
+
 
     if _levelup_icon_image is not None:
         bpy.data.images.remove(_levelup_icon_image)

@@ -28,12 +28,6 @@ class DeleteDefaultCube(GlobalAchievement):
         self.default_cube = bpy.data.objects.get("Cube", None)
 
     def _check_cube_selection(self) -> None:
-        if self.default_cube is None:
-            print("[delete_defaultcube] Default cube was destroyed, trying to find it one last time...")
-            self._get_default_cube()
-            self._check_cube_selection()
-            return
-
         try:
             if self.default_cube.select_get():
                 self._selected_cube: bool = True

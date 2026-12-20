@@ -35,6 +35,9 @@ class RecreateDefaultCube(GlobalAchievement):
         self.default_cube = bpy.data.objects.get("Cube", None)
 
     def _check_cube_selection(self) -> None:
+        if self.default_cube is None:
+            return
+
         try:
             if self.default_cube.select_get():
                 self._selected_cube: bool = True

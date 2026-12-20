@@ -1,16 +1,3 @@
-# Addon metadata
-bl_info = {
-    "name": "Suzanne Awards",
-    "author": "Ferase",
-    "version": (0, 4),
-    "blender": (4, 0, 0),
-    "location": "View3D > N-Panel > Achievements",
-    "description": "Adds achievements to Blender",
-    "category": "System",
-}
-
-
-
 import bpy
 
 from . import preferences
@@ -19,9 +6,10 @@ from . import exp
 from . import playtime
 from . import manager
 from . import toast
-from . import ui
 from . import sound
 from . import daily
+from . import ui
+from . import collectibles
 
 from .sources import operator_poll
 from .sources import undo_redo_watch
@@ -45,6 +33,10 @@ def register():
 
     # Load daily achievement and timer handler
     daily.load()
+
+    # Initialize and load collectibles
+    collectibles.init_collectibles()
+    collectibles.load()
 
     # Initialize all achievements
     manager.init_achievements()

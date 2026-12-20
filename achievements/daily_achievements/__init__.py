@@ -72,9 +72,18 @@ from .time_used import TimeUsed
 
 
 
-DAILY_ACHIEVEMENT_CLASSES: list[DailyAchievement] = [
+# Consistent achievements that always appear
+DAILY_ACHIEVEMENT_CLASSES_CONSISTENT: list[DailyAchievement] = [
     # General
     DoOperations,
+
+    # Usage Time
+    TimeUsed
+]
+
+# Achievements that have a random chance of appearing
+DAILY_ACHIEVEMENT_CLASSES_RNG: list[DailyAchievement] = [
+    # General
     SelectObjects,
 
     # Object Creation
@@ -132,8 +141,5 @@ DAILY_ACHIEVEMENT_CLASSES: list[DailyAchievement] = [
     SaveProjects,
     SaveProjectCopies,
     OpenProjects,
-    ImportProjects,
-
-    # Usage Time
-    TimeUsed
+    ImportProjects
 ]

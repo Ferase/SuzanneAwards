@@ -9,6 +9,7 @@ from . import daily
 from . import toast
 from . import sound
 from . import playtime
+from . import collectibles
 from .achievements._base import BlenderAchievement, AchievementKind
 
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "assets")
@@ -36,6 +37,9 @@ RANK_FLAVOR_TEXT: dict[int, str] = {
 # bpy.utils.previews.ImagePreviewCollection, populated by _load_icons()
 _icons = None
 
+# Icon size in the tile
+COLLECTIBLE_ICON_SCALE: float = 4.0
+
 
 
 def _load_icons() -> None:
@@ -46,7 +50,6 @@ def _load_icons() -> None:
     pcoll = bpy.utils.previews.new()
 
     for key, path in ICON_FILES.items():
-        
         if not os.path.exists(path):
             print(f"[UI] Icon not found at {path}, falling back to a builtin icon for '{key}'.")
             continue
@@ -147,6 +150,99 @@ def _get_rank_text() -> str:
 
 
 
+def _collectible_icon_id(instance: collectibles.SuzanneCollectible) -> int:
+    """Preview icon id for a collectible. Falls back to default.png, then 0 (no custom icon)."""
+
+    pcoll = collectibles.icons
+    if pcoll is None:
+        return 0
+
+    id: str = instance.id + ("_unlocked" if instance.unlocked else "_locked")
+    default: str = "default" + ("_unlocked" if instance.unlocked else "_locked")
+
+    if id in pcoll:
+        return pcoll[id].icon_id
+
+    if default in pcoll:
+        return pcoll[default].icon_id
+
+    return 0
+
+def _draw_collectible_tile(layout: bpy.types.UILayout, instance: collectibles.SuzanneCollectible, points: int) -> None:
+    """Draw one tile: large icon on top, clickable name and status buttons below."""
+
+    box = layout.box()
+    col = box.column(align=True)
+    col.alignment = "CENTER"
+
+    # Greyed + unclickable only while it's unaffordable. Owned tiles stay normal.
+    col.enabled = instance.unlocked or points >= instance.price
+
+    op_id = SUZANNEAWARDS_OT_collectible.bl_idname
+    icon_id = _collectible_icon_id(instance)
+
+    # Large icon, centered by row alignment (no spacers)
+    icon_row = col.row()
+    icon_row.alignment = "CENTER"
+    if icon_id:
+        icon_row.template_icon(icon_value=icon_id, scale=COLLECTIBLE_ICON_SCALE)
+    else:
+        icon_row.scale_y = COLLECTIBLE_ICON_SCALE / 2
+        icon_row.label(text="", icon="CHECKMARK" if instance.unlocked else "LOCKED")
+
+    # Name + status buttons fused into the bottom of the block
+    name_row = col.row()
+    name_row.alignment = "CENTER"
+    name_row.label(text=instance.name)
+
+    btn_row = col.row()
+    btn_row.alignment = "CENTER"
+    btn_row.enabled = not instance.unlocked
+    op = btn_row.operator(op_id, text="Collected!" if instance.unlocked else f"Get ({instance.price} Pts.)")
+    op.collectible_id = instance.id
+
+def _draw_collectibles_panel(layout: bpy.types.UILayout) -> None:
+    header, body = layout.panel("suzanne_awards_collectibles", default_closed=True)
+    header.label(text="Collectibles")
+
+    if body is None:
+        return
+
+    body.label(text=f"Points: {exp.points:,}")
+    body.separator()
+
+    items = list(collectibles.COLLECTIBLES.values())
+
+    # One split per pair of items: two fixed 50% halves, so a lone last item never stretches
+    for i in range(0, len(items), 2):
+        split = body.split(factor=0.5)
+
+        _draw_collectible_tile(split.column(), items[i], exp.points)
+
+        right = split.column()
+        if i + 1 < len(items):
+            _draw_collectible_tile(right, items[i + 1], exp.points)
+
+
+
+class SUZANNEAWARDS_OT_collectible(bpy.types.Operator):
+    bl_idname = "suzanneawards.collectible"
+    bl_label = "Collectible"
+    bl_description = "Purchase this collectible"
+    bl_options = {"INTERNAL"}
+
+    collectible_id: bpy.props.StringProperty()
+
+    def execute(self, context: bpy.types.Context):
+        instance = collectibles.COLLECTIBLES.get(self.collectible_id)
+        if instance is None or instance.unlocked:
+            return {"CANCELLED"}
+
+        if not collectibles.unlock_collectible(self.collectible_id):
+            return {"CANCELLED"}
+
+        return {"FINISHED"}
+
 class SUZANNEAWARDS_OT_unlockall(bpy.types.Operator):
     bl_idname = "suzanneawards.unlockall"
     bl_label = "Unlock all achievements"
@@ -245,7 +341,7 @@ class SUZANNEAWARDS_PT_panel(bpy.types.Panel):
     def draw(self, context: bpy.types.Context):
         """Draw the N-panel tab."""
 
-        layout = self.layout
+        layout: bpy.types.UILayout = self.layout
 
         # EXP/level header
         threshold: int = exp.exp_required_for_level(exp.level)
@@ -278,6 +374,9 @@ class SUZANNEAWARDS_PT_panel(bpy.types.Panel):
         if manager.DEBUG:
             _add_debug_controls(layout)
 
+        # Collapsable section for collectibles
+        _draw_collectibles_panel(layout)
+
         # Collapsable section for daily achievements
         daily_header, daily_body = layout.panel("suzanne_awards_daily", default_closed=False)
         daily_header.label(text="Daily Awards")
@@ -295,6 +394,7 @@ class SUZANNEAWARDS_PT_panel(bpy.types.Panel):
 
 
 classes = (
+    SUZANNEAWARDS_OT_collectible,
     SUZANNEAWARDS_OT_boostbtn,
     SUZANNEAWARDS_OT_skip_boost,
     SUZANNEAWARDS_PT_panel

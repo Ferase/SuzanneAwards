@@ -12,10 +12,11 @@ from . import exp
 from . import toast
 from . import sound
 from . import playtime
+from . import collectibles
 from .events import AchievementEvent
 from .achievements._base import BlenderAchievement, GlobalAchievement, DailyAchievement, AchievementKind
 from .achievements.global_achievements import GLOBAL_ACHIEVEMENT_CLASSES
-from .achievements.daily_achievements import DAILY_ACHIEVEMENT_CLASSES
+from .achievements.daily_achievements import DAILY_ACHIEVEMENT_CLASSES_RNG, DAILY_ACHIEVEMENT_CLASSES_CONSISTENT
 
 # Enable debug mode
 DEBUG: bool = False
@@ -57,7 +58,7 @@ def init_achievements() -> None:
     temp_daily_dict: dict[str, DailyAchievement] = dict()
 
     # Instantiate adn initialize all eligable daily achievements
-    for cls in DAILY_ACHIEVEMENT_CLASSES:
+    for cls in DAILY_ACHIEVEMENT_CLASSES_CONSISTENT + DAILY_ACHIEVEMENT_CLASSES_RNG:
         # If the achievement wasn't chosen for today, skip it
         if not daily.is_active_today(cls.ID):
             continue
@@ -233,6 +234,7 @@ def reset_all() -> None:
     daily.reset()
     exp.reset()
     playtime.reset()
+    collectibles.reset()
     state.reset_all()
     _levelup_queue = 0
 

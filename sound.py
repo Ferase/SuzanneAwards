@@ -10,8 +10,8 @@ import aud
 import os
 
 from . import manager
-from .achievements._base import BlenderAchievement, AchievementKind
 from . import preferences
+from .achievements._base import BlenderAchievement, AchievementKind
 
 
 
@@ -24,6 +24,7 @@ LEVELUP_SOUNDS_PATH: str = os.path.join(BASE_SOUNDS_PATH, "levelup")
 DEFAULT_SOUND_UNLOCK_DAILY: str = os.path.join(DEFAULT_SOUNDS_PATH, "unlock_daily.wav")
 DEFAULT_SOUND_UNLOCK_GLOBAL: str = os.path.join(DEFAULT_SOUNDS_PATH, "unlock_global.wav")
 DEFAULT_SOUND_BOOST: str = os.path.join(DEFAULT_SOUNDS_PATH, "boost.wav")
+DEFAULT_SOUND_COLLECTIBLE: str = os.path.join(DEFAULT_SOUNDS_PATH, "collectible.wav")
 
 # Playback device, created lazily on first use
 _device = None
@@ -79,6 +80,12 @@ def play_boost_sound() -> None:
 
     # Play the sound
     _play_sound(DEFAULT_SOUND_BOOST)
+
+def play_collectible_sound() -> None:
+    """Plays the collectible sound."""
+
+    # Play the sound
+    _play_sound(DEFAULT_SOUND_COLLECTIBLE)
 
 
 

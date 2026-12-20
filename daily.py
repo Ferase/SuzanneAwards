@@ -14,7 +14,7 @@ from . import manager
 from . import state
 from . import exp
 from .achievements._base import BlenderAchievement, DailyAchievement
-from .achievements.daily_achievements import DAILY_ACHIEVEMENT_CLASSES
+from .achievements.daily_achievements import DAILY_ACHIEVEMENT_CLASSES_CONSISTENT, DAILY_ACHIEVEMENT_CLASSES_RNG
 
 # The name of the file saved to Blender's config
 SAVE_FILENAME: str = "achievement_daily.json"
@@ -112,13 +112,13 @@ def _roll_new_day() -> None:
 
     # Generate RNG object and pick achievements from pool
     rng = get_rng()
-    pool = list(DAILY_ACHIEVEMENT_CLASSES)
+    pool: list[DailyAchievement] = DAILY_ACHIEVEMENT_CLASSES_RNG
 
     # Shuffle pool
     rng.shuffle(pool)
 
-    # Create the final list of today's achievements
-    chosen: list[DailyAchievement] = []
+    # Create the final list of today's achievements, include consisttent achievements immediately
+    chosen: list[DailyAchievement] = DAILY_ACHIEVEMENT_CLASSES_CONSISTENT.copy()
 
     # Lock everything in this loop
     while True:
@@ -153,8 +153,10 @@ def _roll_new_day() -> None:
         active_ids[ach.ID] = False
 
     # Reset progress on new day
-    for ach in DAILY_ACHIEVEMENT_CLASSES:
+    for ach in DAILY_ACHIEVEMENT_CLASSES_RNG + DAILY_ACHIEVEMENT_CLASSES_CONSISTENT:
         state.progress.pop(ach.ID, None)
+
+    print("\n".join([i.NAME for i in chosen]))
 
     # Save the current states
     state.save()

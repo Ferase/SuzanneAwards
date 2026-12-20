@@ -27,6 +27,8 @@ import bpy
 import bmesh
 import mathutils
 
+from bpy.app.handlers import persistent
+
 from .. import manager
 from ..events import AchievementEvent
 
@@ -44,6 +46,9 @@ _last_top_signature: tuple | None = None
 
 # Track the time of the last detected modify panel edit
 _last_redo_panel_adjustment_time: float = 0.0
+
+# Pointer of the newest operator seen at the last poll (None = nothing seen yet)
+_last_top_ptr: int | None = None
 
 # Interval time for each poll
 POLL_INTERVAL: float = 0.5
@@ -163,95 +168,109 @@ def get_last_redo_panel_adjustment_time() -> float:
     return _last_redo_panel_adjustment_time
 
 def _poll() -> float:
-    """Poll bpy.context.window_manager.operators to get the last action performed by the user. Returns the interval."""
+    global _last_top_ptr, _last_median, _last_mesh_counts, _last_top_signature, _last_redo_panel_adjustment_time
 
-    global _last_op_count, _last_median, _last_mesh_counts, _last_top_signature, _last_redo_panel_adjustment_time
-
-    # Get the window manager, do nothing if it can't be found
     wm = bpy.context.window_manager
     if wm is None:
         return POLL_INTERVAL
 
-    # Get the current window's operators
     ops = wm.operators
-    current_count = len(ops)
+    new_ops, top_ptr = _find_new_ops(ops)
 
-    # If another operator was run
-    if current_count > _last_op_count:
-        # Get median and mesh counts
+    if new_ops:
         current_median = _get_selection_median(bpy.context)
         current_mesh_counts = _get_mesh_element_counts(bpy.context)
 
-        # Get the new operations
-        new_ops = ops[_last_op_count:current_count]
-
-        # Create extra info block dict
         extra = {}
 
-        # Try to get the selection delta
         if _last_median is not None and current_median is not None:
             extra["selection_delta"] = (current_median - _last_median).length
 
-        # Check to see if the vert/edge/face count deltas returned any changes
         if _last_mesh_counts is not None and current_mesh_counts is not None:
             extra["vert_count_delta"] = current_mesh_counts[0] - _last_mesh_counts[0]
             extra["edge_count_delta"] = current_mesh_counts[1] - _last_mesh_counts[1]
             extra["face_count_delta"] = current_mesh_counts[2] - _last_mesh_counts[2]
 
-        # Emit an event for each operator
         for op in new_ops:
-            # Get properties
-            props = _extract_properties(op.properties)
-
-            # Draft event
             event = AchievementEvent(
                 type="operator",
                 bl_idname=op.bl_idname,
-                properties=props,
+                properties=_extract_properties(op.properties),
                 op=op,
                 extra=extra,
             )
-
-            # Send the event to the manager
             manager.handle_event(event)
 
-        # New baselines are "state right after this batch of actions"
         _last_median = current_median
         _last_mesh_counts = current_mesh_counts
+        _last_top_signature = _signature_for(ops[-1])
 
-        # Refresh the top-of-history signature to match the new last entry
-        if current_count > 0:
-            _last_top_signature = _signature_for(ops[-1])
-
-    # Check if the top entry was edited with the modify panel
-    elif current_count > 0:
+    elif len(ops) > 0:
         new_signature = _signature_for(ops[-1])
         if _last_top_signature is not None and new_signature != _last_top_signature:
             _last_redo_panel_adjustment_time = time.time()
         _last_top_signature = new_signature
 
-    # Update the count
-    _last_op_count = current_count
+    _last_top_ptr = top_ptr
     return POLL_INTERVAL
+
+def _find_new_ops(ops) -> tuple[list, int | None]:
+    """Return (new operators since last poll, pointer of the current top operator)."""
+
+    ops_list = list(ops)
+    pointers = [o.as_pointer() for o in ops_list]
+
+    if not pointers:
+        return [], None
+
+    # First operator since startup or a file load: everything in the list is new
+    if _last_top_ptr is None:
+        return ops_list, pointers[-1]
+
+    # Nothing changed
+    if pointers[-1] == _last_top_ptr:
+        return [], pointers[-1]
+
+    # Last-seen operator is still in the list: everything after it is new (works at the 32 cap too)
+    if _last_top_ptr in pointers:
+        idx = len(pointers) - 1 - pointers[::-1].index(_last_top_ptr)
+        return ops_list[idx + 1:], pointers[-1]
+
+    # Top was replaced in place, which is what a redo-panel edit does.
+    # The signature check below handles it.
+    return [], pointers[-1]
+
+@persistent
+def _on_load_post(*_args) -> None:
+    """New file / opened file: the operator history was wiped, so reset the baseline."""
+
+    global _last_top_ptr, _last_median, _last_mesh_counts, _last_top_signature
+
+    _last_top_ptr = None
+    _last_median = None
+    _last_mesh_counts = None
+    _last_top_signature = None
 
 
 
 def register():
-    """Register the source."""
+    global _last_top_ptr, _last_median, _last_mesh_counts, _last_top_signature, _last_redo_panel_adjustment_time
 
-    global _last_op_count, _last_median, _last_mesh_counts, _last_top_signature, _last_redo_panel_adjustment_time
-
-    _last_op_count = 0
+    _last_top_ptr = None
     _last_median = None
     _last_mesh_counts = None
     _last_top_signature = None
     _last_redo_panel_adjustment_time = 0.0
 
+    if _on_load_post not in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.append(_on_load_post)
+
     if not bpy.app.timers.is_registered(_poll):
         bpy.app.timers.register(_poll, first_interval=1.0, persistent=True)
 
 def unregister():
-    """Unregister the source."""
+    if _on_load_post in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.remove(_on_load_post)
 
     if bpy.app.timers.is_registered(_poll):
         bpy.app.timers.unregister(_poll)

@@ -1,10 +1,10 @@
 {
-    "test1": {
-        "name": "Test1",
+    "smile_cube": {
+        "name": "Smiley Cube",
         "price": 150
     },
-    "test2": {
-        "name": "Test2",
+    "big_bone_berry": {
+        "name": "Big Bone Berry",
         "price": 150
     }
 }

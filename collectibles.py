@@ -14,10 +14,8 @@ from . import sound
 SAVE_FILENAME: str = "achievement_collectibles.json"
 
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "assets")
-ICONS_DIR = os.path.join(ASSETS_DIR, "img", "collectibles")
+COLLECTIBLE_ASSETS_DIR = os.path.join(ASSETS_DIR, "collectibles")
 JSON_FILE: str = os.path.join(ASSETS_DIR, "collectibles.json")
-
-DEFAULT_ICON_PATH: str = os.path.join(ICONS_DIR, "default.png")
 
 icons = None
 
@@ -49,16 +47,25 @@ def _load_icons() -> None:
 
     pcoll = bpy.utils.previews.new()
 
-    for img in os.listdir(ICONS_DIR):
-        if not img.lower().endswith(".png"):
+    for collectible in os.listdir(COLLECTIBLE_ASSETS_DIR):
+        locked_image_file: str = os.path.join(COLLECTIBLE_ASSETS_DIR, collectible, "locked.png")
+        unlocked_image_file: str = os.path.join(COLLECTIBLE_ASSETS_DIR, collectible, "unlocked.png")
+
+        if not os.path.exists(locked_image_file) or not os.path.exists(unlocked_image_file):
             continue
 
-        key: str = os.path.splitext(img)[0]
-        pcoll.load(key, os.path.join(ICONS_DIR, img), "IMAGE")
+        locked_key: str = f"{collectible}_" + os.path.splitext(os.path.basename(locked_image_file))[0]
+        unlocked_key: str = f"{collectible}_" + os.path.splitext(os.path.basename(unlocked_image_file))[0]
+
+        pcoll.load(locked_key, locked_image_file, "IMAGE")
+        pcoll.load(unlocked_key, unlocked_image_file, "IMAGE")
+
+        print("Loaded key", locked_key)
+        print("Loaded key", unlocked_key)
 
     icons = pcoll
 
-    missing = [id for id in COLLECTIBLES if id not in pcoll]
+    missing = [id for id in COLLECTIBLES if id.split("_unlocked")[0].split("_locked")[0] not in pcoll]
     if missing:
         print(f"[Collectibles] No icon file for: {missing} (loaded: {list(pcoll.keys())})")
 

@@ -9,15 +9,14 @@ import random
 import datetime
 import json
 import os
+from typing import Any
 
 from . import manager
 from . import state
 from . import exp
+from . import savedata
 from .achievements._base import BlenderAchievement, DailyAchievement
 from .achievements.daily_achievements import DAILY_ACHIEVEMENT_CLASSES_CONSISTENT, DAILY_ACHIEVEMENT_CLASSES_RNG
-
-# The name of the file saved to Blender's config
-SAVE_FILENAME: str = "achievement_daily.json"
 
 # How many daily achievements will be chosen
 DAILY_ACHIEVEMENT_COUNT: int = 10
@@ -38,23 +37,13 @@ active_ids: dict[str, bool] = dict()
 # Accomulated playtime today, sent to playtime.py
 daily_seconds: float = 0.0
 
-# Whether today's daily-boost offer is currently available to claim -
-# True only after all of today's daily achievements are complete, and
-# only until either claimed or the day rolls over (whichever first)
+# Whether today's daily-boost offer is currently available to claim
 boost_available: bool = False
 
-# Called with no arguments the moment boost_available first flips True
-# for the day - ui.py hooks this to show the completion popup
+# Hook for daily achievement completion boost popup
 _daily_complete_listeners = []
 
 
-
-def get_save_path() -> str:
-    """Returns the path of the daily achievement save file in Blender's config folder."""
-
-    # Get Blender config folder
-    cfg_dir = bpy.utils.user_resource("CONFIG")
-    return os.path.join(cfg_dir, SAVE_FILENAME)
 
 def _today_str() -> str:
     """Get the current date in ISO string format."""
@@ -197,10 +186,7 @@ def _check_todays_progress(instance: BlenderAchievement, current_level: int, lev
     active_ids[instance.ID] = True
     save()
 
-    # Guard with "not boost_available" so this can't re-fire the popup
-    # every time this function runs after the day's already complete -
-    # in practice each achievement only calls this once anyway (manager
-    # skips already-unlocked instances), but this keeps the intent explicit
+    # Safety check to block the boost from occuring again after it's been applied
     if all(active_ids.values()) and not boost_available:
         boost_available = True
         save()
@@ -212,10 +198,7 @@ def is_boost_available() -> bool:
     return boost_available
 
 def claim_boost() -> bool:
-    """Claims today's boost offer, if one is available: increments the
-    EXP multiplier and consumes the offer for the rest of today. Returns
-    True if a boost was actually claimed, False if none was available
-    (e.g. the button was clicked twice in a row)."""
+    """Claims today's boost offer, if one is available."""
 
     global boost_available
 
@@ -228,35 +211,31 @@ def claim_boost() -> bool:
 
     return True
 
+
+
 def load() -> None:
     """Load the save file for daily achievements containing seed, date, active achievement IDs, and daily seconds."""
 
     global seed, date, active_ids, daily_seconds, boost_available
 
-    # Get save file path
-    path = get_save_path()
+    # Get save data
+    data: dict[str, Any] = savedata.get_data(savedata.SaveCategory.DAILY)
 
     # If no file exists, use default values and check for new day
-    if not os.path.exists(path):
+    if not data:
         seed = 0
         date = ""
         active_ids = dict()
         daily_seconds = 0.0
         boost_available = False
     else:
-        # Open the JSON save file
-        with open(path, "r") as f:
-            data = json.load(f)
-
-        # Set all values from the JSON file's saved information
         seed = data.get("seed", 0)
         date = data.get("date", "")
         active_ids = data.get("active_ids", dict())
         daily_seconds = data.get("daily_seconds", 0.0)
         boost_available = data.get("boost_available", False)
 
-    # Check for new day - this must run regardless of which branch
-    # above was taken
+    # Check for new day
     check_for_new_day()
 
     manager.add_unlock_listener(_check_todays_progress)
@@ -264,15 +243,15 @@ def load() -> None:
 def save() -> None:
     """Save the daily achievements save file."""
 
-    # Write JSON
-    with open(get_save_path(), "w") as f:
-        json.dump({
-            "seed": seed,
-            "date": date,
-            "active_ids": active_ids,
-            "daily_seconds": daily_seconds,
-            "boost_available": boost_available,
-        }, f, indent=2)
+    data: dict[str, Any] = {
+        "seed": seed,
+        "date": date,
+        "active_ids": active_ids,
+        "daily_seconds": daily_seconds,
+        "boost_available": boost_available,
+    }
+
+    savedata.save_key(savedata.SaveCategory.DAILY, data)
 
 def reset() -> None:
     """Resets all daily achievement progress and multipliers."""

@@ -87,6 +87,8 @@ def init_achievements() -> None:
 
     # Append sorted daily achievement dict to main instances dict
     _instances = _instances | temp_daily_dict
+
+    _tag_redraw()
         
 def get_instances() -> dict:
     """Get all loaded achievement instances."""

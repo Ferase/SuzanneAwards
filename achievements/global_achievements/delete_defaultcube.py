@@ -5,7 +5,7 @@ import bpy
 
 
 class DeleteDefaultCube(GlobalAchievement):
-    ID = "daily_delete_defaultcube"
+    ID = "global_delete_defaultcube"
     NAME = "Like Those Before You"
     DESC = "Delete the Default Cube"
     EXP = 15

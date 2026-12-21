@@ -9,6 +9,7 @@ import bpy
 import json
 from typing import Any
 
+from . import savedata
 from .achievements._base import BlenderAchievement, AchievementKind
 
 # Required EXP to level up to level 2
@@ -16,12 +17,6 @@ BASE_EXP_TO_LEVEL: int = 100
 
 # The amount by which the requried EXP to level up increases linearly
 EXP_INCREMENT_PER_LEVEL: int = 25
-
-# EXP state save file name
-SAVE_FILENAME: str = "achievement_exp.json"
-
-# Used for handling cases where functionality changes and we need to check for changes to make
-SAVE_VERSION: int = 2
 
 # Current level
 level: int = 1
@@ -45,71 +40,54 @@ def exp_required_for_level(lvl: int) -> int:
 
     return BASE_EXP_TO_LEVEL + EXP_INCREMENT_PER_LEVEL * (lvl - 1)
 
-def get_save_path() -> str:
-    """Get the EXP state save fiel path within Blender's config directory."""
-
-    # Get the Blender config
-    cfg_dir = bpy.utils.user_resource("CONFIG")
-    return os.path.join(cfg_dir, SAVE_FILENAME)
-
 def load() -> None:
     """Load EXP and level from the EXP save file."""
 
     global level, exp, exp_total, points, daily_boost_multiplier
 
     # Get the EXP save file path
-    path = get_save_path()
+    data: dict[str, Any] = savedata.get_data(savedata.SaveCategory.EXP)
 
     # If the save file doesn't exist, set to default values
-    if not os.path.exists(path):
+    if not data:
         level = 1
         exp = 0
         exp_total = 0
         points = 0
         daily_boost_multiplier = 1
-        return
-
-    # Otherwise, open the save file and get the JSON data
-    with open(path, "r") as f:
-        data: dict[str, Any] = json.load(f)
-
-    # Set the level and EXP
-    level = data.get("level", 1)
-    exp = data.get("exp", 0)
-    exp_total = data.get("exp_total", 0)
-    points = data.get("points", 0)
-    daily_boost_multiplier = data.get("daily_boost_multiplier", 1)
-
-    _handle_version_checks(data)
+    else:
+        level = data.get("level", 1)
+        exp = data.get("exp", 0)
+        exp_total = data.get("exp_total", 0)
+        points = data.get("points", 0)
+        daily_boost_multiplier = data.get("daily_boost_multiplier", 1)
 
 def save() -> None:
     """Save EXP and level to the EXP save file."""
 
-    # Write JSON file
-    with open(get_save_path(), "w") as f:
-        json.dump({
-            "version": SAVE_VERSION,
-            "level": level,
-            "exp": exp,
-            "exp_total": exp_total,
-            "points": points,
-            "daily_boost_multiplier": daily_boost_multiplier
-        }, f, indent=2)
+    data: dict[str, Any] = {
+        "level": level,
+        "exp": exp,
+        "exp_total": exp_total,
+        "points": points,
+        "daily_boost_multiplier": daily_boost_multiplier
+    }
+
+    savedata.save_key(savedata.SaveCategory.EXP, data)
+
+def reset() -> None:
+    """Resets all EXP and levels to 0."""
+
+    global exp, exp_total, points, level, daily_boost_multiplier
+
+    exp = 0
+    exp_total = 0
+    points = 0
+    level = 1
+    daily_boost_multiplier = 1
+    save()
 
 
-
-def _handle_version_checks(data: dict[str, Any]) -> None:
-    """Handles any changes needed to be made upon version changes."""
-
-    if data.get("version", 0) < 2:
-        _total_exp_to_points()
-
-def _total_exp_to_points() -> None:
-    """Sets tatal earned EXP to the amount of points"""
-
-    global points
-
-    points = exp_total
 
 def get_current_level() -> int:
     return level
@@ -180,15 +158,3 @@ def get_progress_fraction() -> float:
     # Get the current threshold and calculate the current EXP value's percentage of it
     threshold = exp_required_for_level(level)
     return exp / threshold if threshold > 0 else 0.0
-
-def reset() -> None:
-    """Resets all EXP and levels to 0."""
-
-    global exp, exp_total, points, level, daily_boost_multiplier
-
-    exp = 0
-    exp_total = 0
-    points = 0
-    level = 1
-    daily_boost_multiplier = 1
-    save()

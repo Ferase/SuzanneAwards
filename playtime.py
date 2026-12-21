@@ -11,15 +11,14 @@ import json
 import os
 import datetime
 import atexit
+from typing import Any
 
 import bpy
 
 from . import manager
 from . import daily
+from . import savedata
 from .events import AchievementEvent
-
-# Play time save file name
-SAVE_FILENAME: str = "achievement_playtime.json"
 
 # Seconds between ticks and day rollver checks
 TICK_INTERVAL: float = 60.0
@@ -38,31 +37,20 @@ current_streak: int = 1
 
 
 
-def get_save_path() -> str:
-    """Get the play time save fiel path within Blender's config directory."""
-
-    # Get the Blender config
-    cfg_dir = bpy.utils.user_resource('CONFIG')
-    return os.path.join(cfg_dir, SAVE_FILENAME)
-
 def load() -> None:
     """Load the play time save file."""
 
     global total_seconds, last_login_date, current_streak
 
-    # Get the play time save file path
-    path = get_save_path()
+    # Load save data
+    data: dict[str, Any] = savedata.get_data(savedata.SaveCategory.PLAYTIME)
 
     # If the file doesn't exist, use default values
-    if not os.path.exists(path):
+    if not data:
         total_seconds = 0.0
         last_login_date = ""
         current_streak = 0
         return
-
-    # Otherwise, open the JSON file and read its data
-    with open(path, "r") as f:
-        data = json.load(f)
 
     # Set global values based on JSON data
     total_seconds = data.get("total_seconds", 0.0)
@@ -72,13 +60,24 @@ def load() -> None:
 def save() -> None:
     """Save the play time save file."""
 
-    # Write JSON file
-    with open(get_save_path(), "w") as f:
-        json.dump({
-            "total_seconds": total_seconds,
-            "last_login_date": last_login_date,
-            "current_streak": current_streak,
-        }, f, indent=2)
+    data: dict[str, Any] = {
+        "total_seconds": total_seconds,
+        "last_login_date": last_login_date,
+        "current_streak": current_streak,
+    }
+
+    savedata.save_key(savedata.SaveCategory.PLAYTIME, data)
+
+def reset() -> None:
+    """Resets all playtime progress."""
+
+    global total_seconds, current_streak
+
+    total_seconds = 0.0
+    current_streak = 1
+    save()
+
+    
 
 def get_total_hours() -> float:
     """Convert global total seconds to hours."""
@@ -189,15 +188,6 @@ def _tick() -> float:
     ))
  
     return TICK_INTERVAL
-
-def reset() -> None:
-    """Resets all playtime progress."""
-
-    global total_seconds, current_streak
-
-    total_seconds = 0.0
-    current_streak = 1
-    save()
 
 
 

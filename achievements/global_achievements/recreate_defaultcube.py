@@ -5,7 +5,7 @@ import bpy
 
 
 class RecreateDefaultCube(GlobalAchievement):
-    ID = "daily_recreate_defaultcube"
+    ID = "global_recreate_defaultcube"
     NAME = "Another One, Huh?"
     DESC = "Delete the Default Cube, then immediately create a new cube"
     EXP = 15

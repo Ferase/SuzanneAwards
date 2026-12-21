@@ -4,8 +4,8 @@ from .templates.template_event import TemplateEventAchievement
 
 class ImportProjects(TemplateEventAchievement):
     ID = "dail_import_projects"
-    NAME = "Pulling From the Archives"
-    DESC = "Apppend assets from other projects into your current project"
+    NAME = "Stamp It In"
+    DESC = "Apppend assets from one project into another, or copy-paste assets"
     EXP = 5
 
     RARITY = 4

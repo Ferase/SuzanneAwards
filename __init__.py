@@ -1,5 +1,6 @@
 import bpy
 
+from . import savedata
 from . import preferences
 from . import state
 from . import exp
@@ -25,16 +26,13 @@ _modules = (preferences, playtime, ui, toast, sound, operator_poll, undo_redo_wa
 def register():
     """Register all modules and run startup routines."""
 
-    # Load user save data for all systems to use
+    # Load all save data
+    savedata.load_all()
+
+    # Load subsystems with newly-loaded save data
     state.load()
-
-    # Load user experience and leveling
     exp.load()
-
-    # Load daily achievement and timer handler
     daily.load()
-
-    # Initialize and load collectibles
     collectibles.init_collectibles()
     collectibles.load()
 
@@ -48,6 +46,9 @@ def register():
 
 def unregister():
     """Unregister modules."""
+
+    # Save all save data
+    savedata.save_all()
 
     for mod in reversed(_modules):
         if hasattr(mod, "unregister"):

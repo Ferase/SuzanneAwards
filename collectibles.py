@@ -7,11 +7,9 @@ from dataclasses import dataclass
 
 from . import exp
 from . import sound
+from . import savedata
 
 
-
-# The name of the file saved to Blender's config
-SAVE_FILENAME: str = "achievement_collectibles.json"
 
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "assets")
 COLLECTIBLE_ASSETS_DIR = os.path.join(ASSETS_DIR, "collectibles")
@@ -97,28 +95,12 @@ def unlock_collectible(id: str) -> bool:
 
 
 
-def get_save_path() -> str:
-    """Get the collectible save file path within Blender's config directory."""
-
-    # Get the Blender config
-    cfg_dir = bpy.utils.user_resource('CONFIG')
-    return os.path.join(cfg_dir, SAVE_FILENAME)
-
 def load() -> None:
     """Load the collectibles save file."""
 
     global COLLECTIBLES
-
-    # Get the play time save file path
-    path = get_save_path()
-
-    # If the file doesn't exist, skip
-    if not os.path.exists(path):
-        return
-
-    # Otherwise, open the JSON file and read its data
-    with open(path, "r") as f:
-        data: dict[str, bool] = json.load(f)
+    
+    data: dict[str, bool] = savedata.get_data(savedata.SaveCategory.COLLECTIBLES)
 
     # Set unlocked state
     for id, unlocked in data.items():
@@ -128,13 +110,11 @@ def load() -> None:
 def save() -> None:
     """Save the collectibles save file."""
 
-    # Write JSON
-    with open(get_save_path(), "w") as f:
-        unlocked_collectibles: dict[str, bool] = dict()
-        for id, collectible in COLLECTIBLES.items():
-            unlocked_collectibles[id] = collectible.unlocked
+    unlocked_collectibles: dict[str, bool] = dict()
+    for id, collectible in COLLECTIBLES.items():
+        unlocked_collectibles[id] = collectible.unlocked
 
-        json.dump(unlocked_collectibles, f, indent=2)
+    savedata.save_key(savedata.SaveCategory.COLLECTIBLES, unlocked_collectibles)
 
 def reset() -> None:
     """Resets all collectible unlocks."""

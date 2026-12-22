@@ -1,10 +1,34 @@
 {
     "smile_cube": {
         "name": "Smiley Cube",
-        "price": 150
+        "price": 500
+    },
+    "uv_sphere": {
+        "name": "Material Sphere",
+        "price": 500
+    },
+    "beveler_shirt": {
+        "name": "Beveler Shirt",
+        "price": 750
+    },
+    "tasty_donut": {
+        "name": "Tasty Treat",
+        "price": 750
+    },
+    "smile_smooth_cube": {
+        "name": "Smiley Smooth Cube",
+        "price": 1000
+    },
+    "keychain": {
+        "name": "Blender Keychain",
+        "price": 1250
     },
     "big_bone_berry": {
         "name": "Big Bone Berry",
-        "price": 150
+        "price": 2000
+    },
+    "smile_utah_teapot": {
+        "name": "Smiley Utah Teapot",
+        "price": 2000
     }
 }

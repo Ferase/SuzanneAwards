@@ -7,7 +7,7 @@
       "id": "suzanne_awards",
       "name": "Suzanne Awards",
       "tagline": "Earn achievements in Blender",
-      "version": "0.4.8",
+      "version": "0.5.0",
       "type": "add-on",
       "maintainer": "Ferase",
       "license": [
@@ -19,9 +19,9 @@
         "All",
         "User Interface"
       ],
-      "archive_url": "https://github.com/Ferase/SuzanneAwards/releases/download/v0.4.8/suzanne_awards-0.4.8.zip",
-      "archive_size": 4575324,
-      "archive_hash": "sha256:9ed1c2be24874b59052dda2bb48db663305433bfa984679b052faf80a682d53f"
+      "archive_url": "https://github.com/Ferase/SuzanneAwards/releases/download/v0.5.0/suzanne_awards-0.5.0.zip",
+      "archive_size": 6037913,
+      "archive_hash": "sha256:8ce915b68be446ed13fd05f4d9d993695401dc740d57920de6c456558e9ec74d"
     }
   ]
 }

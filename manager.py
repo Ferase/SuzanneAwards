@@ -13,6 +13,7 @@ from . import toast
 from . import sound
 from . import playtime
 from . import collectibles
+from . import question
 from .events import AchievementEvent
 from .achievements._base import BlenderAchievement, GlobalAchievement, DailyAchievement, AchievementKind
 from .achievements.global_achievements import GLOBAL_ACHIEVEMENT_CLASSES
@@ -24,7 +25,6 @@ DEBUG: bool = False
 # Track achievements and listeners
 _instances: dict[str, BlenderAchievement] = {}
 _unlock_listeners = []
-_levelup_queue: int = 0
 
 
 
@@ -176,35 +176,21 @@ def _notify_unlock(instance: BlenderAchievement) -> None:
 
     # Add EXP (add_exp reads instance.EXP and instance.KIND itself, to
     # apply the daily boost multiplier when relevant) and determine levels gained
-    levels_gained: list[str] = exp.add_exp(instance)
+    levels_gained: list[str] = exp.add_exp_from_achievement(instance)
 
     # Get current level
     current_level: int = exp.get_current_level()
 
     # Run assigned unlock listeners
     for listener in _unlock_listeners:
-        listener(instance, current_level, levels_gained)
+        listener(instance)
 
-    _handle_toast(instance, current_level, levels_gained)
+    _handle_toast(instance)
 
     # Redraw N-panel UI
     _tag_redraw()
 
-def _handle_toast(instance: BlenderAchievement, current_level: int = 1, levels_gained: int = 1) -> None:
-    global _levelup_queue
-
-    if levels_gained:
-        if (current_level % 101) < _levelup_queue:
-            return
-
-        _levelup_queue = (current_level % 101)
-
-        bpy.app.timers.register(
-            lambda: _show_levelup_toast(current_level),
-            first_interval=2.0,
-            persistent=True
-        )
-
+def _handle_toast(instance: BlenderAchievement) -> None:
     sound.stop_sounds()
 
     toast.show_toast(
@@ -213,32 +199,17 @@ def _handle_toast(instance: BlenderAchievement, current_level: int = 1, levels_g
     )
     sound.play_unlock_sound(instance)
 
-def _show_levelup_toast(current_level: int = 1) -> None:
-    global _levelup_queue
-
-    if (current_level % 101) < _levelup_queue:
-        return
-
-    toast.show_levelup_toast(
-        "Congratulations!",
-        f"You reached level {current_level:,}!",
-        current_level
-    )
-    sound.play_level_up_sound(current_level)
-
-    _levelup_queue = 0
-
 def reset_all() -> None:
     """Resets all achievement progress."""
 
-    global _levelup_queue, _instances
+    global _instances
 
     daily.reset()
     exp.reset()
     playtime.reset()
     collectibles.reset()
+    question.reset()
     state.reset_all()
-    _levelup_queue = 0
 
     for instance in _instances.values():
         instance.reset()

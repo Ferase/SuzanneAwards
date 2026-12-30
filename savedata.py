@@ -26,6 +26,7 @@ class SaveCategory(StrEnum):
     DAILY = "daily"
     EXP = "exp"
     PLAYTIME = "playtime"
+    QUESTION = "question"
     STATE = "state"
 
 SAVE_DATA: dict[str, dict[str, Any]] = {
@@ -35,6 +36,7 @@ SAVE_DATA: dict[str, dict[str, Any]] = {
     SaveCategory.DAILY: dict(),
     SaveCategory.PLAYTIME: dict(),
     SaveCategory.COLLECTIBLES: dict(),
+    SaveCategory.QUESTION: dict()
 }
 
 
@@ -120,6 +122,7 @@ def load_all() -> None:
         SaveCategory.DAILY: data.get(SaveCategory.DAILY, dict()),
         SaveCategory.PLAYTIME: data.get(SaveCategory.PLAYTIME, dict()),
         SaveCategory.COLLECTIBLES: data.get(SaveCategory.COLLECTIBLES, dict()),
+        SaveCategory.QUESTION: data.get(SaveCategory.QUESTION, dict())
     }
 
 def get_data(key: str) -> dict[str, Any]:

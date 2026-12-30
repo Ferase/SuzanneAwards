@@ -45,7 +45,7 @@ _daily_complete_listeners = []
 
 
 
-def _today_str() -> str:
+def today_str() -> str:
     """Get the current date in ISO string format."""
 
     return datetime.date.today().isoformat()
@@ -88,7 +88,7 @@ def _roll_new_day() -> None:
 
     # Generate seed and grab date
     seed = _get_seed()
-    date = _today_str()
+    date = today_str()
 
     # Reset seconds
     daily_seconds = 0.0
@@ -159,7 +159,7 @@ def check_for_new_day() -> bool:
     Returns True if the date has changed, also rolls the new RNG and achievements automatically. Returns false if it's still today."""
 
     # If the loaded date still today, do nothing
-    if date == _today_str():
+    if date == today_str():
         return False
 
     # Otherwise, roll new RNG and achievements
@@ -175,7 +175,7 @@ def add_daily_complete_listener(func) -> None:
 
     _daily_complete_listeners.append(func)
 
-def _check_todays_progress(instance: BlenderAchievement, current_level: int, levels_gained: int) -> None:
+def _check_todays_progress(instance: BlenderAchievement) -> None:
     """Marks today's completion for a given achievement, and flags the boost offer as available (once) when all of today's selection are done."""
 
     global boost_available

@@ -20,6 +20,13 @@ from .move_world import MoveWorld
 # Nodes
 from .create_nodes_1000 import CreateNodes1000
 
+# Daily Questions
+from .first_daily_question import FirstDailyQuestion
+from .daily_question_10 import DailyQuestion10
+from .daily_question_20 import DailyQuestion20
+from .daily_question_50 import DailyQuestion50
+from .daily_question_100 import DailyQuestion100
+
 # Rebder
 from .render_10000 import Render10000
 from .render_time_1h import RenderTime1H
@@ -71,6 +78,13 @@ GLOBAL_ACHIEVEMENT_CLASSES: list[GlobalAchievement] = [
 
     # Nodes
     CreateNodes1000,
+
+    # Daily Questions
+    FirstDailyQuestion,
+    DailyQuestion10,
+    DailyQuestion20,
+    DailyQuestion50,
+    DailyQuestion100,
 
     # Render
     Render10000,

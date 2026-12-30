@@ -31,6 +31,8 @@ COLLECTIBLES: dict[str, SuzanneCollectible] = dict()
 
 
 def init_collectibles() -> None:
+    global COLLECTIBLES
+
     with open(JSON_FILE, "r") as j:
         json_data: dict[str, dict[str, str | int]] = json.load(j)
         for id, values in json_data.items():

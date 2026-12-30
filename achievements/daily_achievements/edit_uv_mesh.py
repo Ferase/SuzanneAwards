@@ -39,7 +39,7 @@ class EditUVMesh(DailyAchievement):
     
         for window in wm.windows:
             for area in window.screen.areas:
-                if area.type != "IMAGE_EDITOR":
+                if area.type == "IMAGE_EDITOR":
                     return True
     
         return False

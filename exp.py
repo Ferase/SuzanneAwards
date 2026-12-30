@@ -9,6 +9,8 @@ import bpy
 import json
 from typing import Any
 
+from . import toast
+from . import sound
 from . import savedata
 from .achievements._base import BlenderAchievement, AchievementKind
 
@@ -32,6 +34,8 @@ points: int = 0
 
 # Boost multiplier
 daily_boost_multiplier: int = 1
+
+_levelup_queue: int = 0
 
 
 
@@ -78,14 +82,47 @@ def save() -> None:
 def reset() -> None:
     """Resets all EXP and levels to 0."""
 
-    global exp, exp_total, points, level, daily_boost_multiplier
+    global exp, exp_total, points, level, daily_boost_multiplier, _levelup_queue
 
     exp = 0
     exp_total = 0
     points = 0
     level = 1
     daily_boost_multiplier = 1
+    _levelup_queue = 0
     save()
+
+
+
+def _show_levelup_toast(current_level: int = 1) -> None:
+    global _levelup_queue
+
+    if (current_level % 101) < _levelup_queue:
+        return
+
+    toast.show_levelup_toast(
+        "Congratulations!",
+        f"You reached level {current_level:,}!",
+        current_level
+    )
+    sound.play_level_up_sound(current_level)
+
+    _levelup_queue = 0
+
+def _handle_levelup_toast(current_level: int = 1, levels_gained: int = 1) -> None:
+    global _levelup_queue
+
+    if levels_gained:
+        if (current_level % 101) < _levelup_queue:
+            return
+
+        _levelup_queue = (current_level % 101)
+
+        bpy.app.timers.register(
+            lambda: _show_levelup_toast(current_level),
+            first_interval=2.0,
+            persistent=True
+        )
 
 
 
@@ -103,25 +140,25 @@ def increase_multiplier(amount: int = 1):
 def calculate_multiplied_exp(base_amount: int) -> int:
     return base_amount * daily_boost_multiplier
 
-def add_exp(instance: BlenderAchievement) -> list[int]:
-    """Add EXP to the user's current EXP. Level up the user if the EXP exceeds the level threshold, do so for as many levels the user surpasses."""
+def add_exp(amount: int, scale_with_multiplier: bool = False) -> int:
+    """Handle granting EXP to the user."""
 
     global level, exp, exp_total, points
 
-    # Initialize a list of levels gained
-    levels_gained: list[int] = []
-
-    # Get amount
-    amount: int = instance.EXP
-
-    # If the achievement is a daily achievement, apply the multiplier
-    if instance.KIND == AchievementKind.DAILY:
-        amount = calculate_multiplied_exp(amount)
+    true_amount: int = calculate_multiplied_exp(amount) if scale_with_multiplier else amount
 
     # Increment EXP counters
-    exp += amount
-    exp_total += amount
-    points += amount
+    exp += true_amount
+    exp_total += true_amount
+    points += true_amount
+
+def check_level_up() -> list[int]:
+    """Check whether the user will level up, and if so, level them up."""
+
+    global exp, level
+
+    # Initialize a list of levels gained
+    levels_gained: list[int] = []
 
     # Get the threshold of EXP for the next level
     threshold = exp_required_for_level(level)
@@ -133,9 +170,30 @@ def add_exp(instance: BlenderAchievement) -> list[int]:
         levels_gained.append(level)
         threshold = exp_required_for_level(level)
 
+    _handle_levelup_toast(level, len(levels_gained))
+
+    return levels_gained
+
+def add_exp_and_check_level(amount: int, scale_with_multiplier: bool = False) -> list[int]:
+    """Add EXP and increase levels."""
+
+    # If the achievement is a daily achievement, apply the multiplier
+    add_exp(amount, scale_with_multiplier)
+
+    # Handle level increase
+    levels_gained: list[int] = check_level_up()
+
     # Save the EXP save file
     save()
     return levels_gained
+
+def add_exp_from_achievement(instance: BlenderAchievement) -> list[int]:
+    """Add EXP to the user's current EXP based on the achievement. Level up the user if the EXP exceeds the level threshold, do so for as many levels the user surpasses."""
+
+    # Get amount
+    amount: int = instance.EXP
+
+    return add_exp_and_check_level(amount, instance.KIND == AchievementKind.DAILY)
 
 def spend_points(amount: int) -> None:
     """Spends the given amount of points."""

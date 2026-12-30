@@ -1,0 +1,108 @@
+[
+    {
+        "id": "which_render_fastest_motion",
+        "question": "Which render engine is best used to quickly render animations without the need for ANY visual surface detail?",
+        "answers": [
+            "Workbench",
+            "EEVEE",
+            "Cycles"
+        ],
+        "explanation": "While EEVEE is the choice for fast renders of a scene with visual surface detail, Blender's Workbench render engine is the best and fastest way to render animations that don't require detail beyond the motions or model geometry itself. Workbench is generally used to show animations on a model, blockouts of a scene, or other simple things that only require the viewer to see and understand the model and/or its motion."
+    },
+    {
+        "id": "what_instancing",
+        "question": "What is an instance?",
+        "answers": [
+            "An object or some other data that references an original object or data",
+            "A duplicate of an object or some other data that share the same settings and properties",
+            "A different version of an existing object or bit of data",
+            "A child of another object or bit of data"
+        ],
+        "explanation": "Instancing allows an object or various other types of data in a Blender scene to be reused within the same scene without actually duplicating it. This saves on memory usage, as having many of the same object throughout a scene will quickly rack up draw calls and memory usage, slowing down viewport views and renders alike. Instancing is especially useful in scenes that require hundreds of the same object to appear in frame. Creating instances of something ties it to the original, so changing properties of the original object or data (or one of its instances) will change it for each of its sibling instances."
+    },
+    {
+        "id": "yesno_animate_mesh_no_armature",
+        "question": "Can you animate the verticies of a mesh without an armature?",
+        "answers": [
+            "Yes",
+            "No"
+        ],
+        "explanation": "An armature is but one of many ways a mesh's verticies can be animated. Various modifiers, shape keys, geometry nodes, empties, lattices, and more can be used to transform parts of a mesh in many different ways, some even in ways that would be very difficult or impossible to achieve with armatures. It can be good practice to incorporate multiple of these methods together with armature animation."
+    },
+    {
+        "id": "what_best_merge_verts",
+        "question": "What's an effective way to remove overlapping verticies on a mesh?",
+        "answers": [
+            "Merge By Distance",
+            "Remove Doubles",
+            "Dissolve Verticies",
+            "Collapse Edges and Faces"
+        ],
+        "explanation": "Fun fact: in the pivotal release of Blender 2.80 back in 2019, the total revamp of the UI came with name changes for some of Blender's existing options. In this instance, \"Remove Doubles\" was renamed to \"Merge By Distance\" to more accurately convey how double verticies were handled, rather than to convey a change in function for the option. In all versions, this option takes the selected verticies, determines if they're within the specified Merge Distance value, and if they are, merges them at a median average point between their closest sibling verticies in the selection.",
+        "n_correct": 2
+    },
+    {
+        "id": "what_uv_cluster",
+        "question": "What is the name of a connected cluster of faces in a UV map?",
+        "answers": [
+            "Island",
+            "Face set",
+            "Section",
+            "Mesh"
+        ],
+        "explanation": "A UV island is a part of a complete UV map characterized as a contiguous part of a mesh laid out anywhere on a UV map with no breaks or disconnections. They can sometimes be comprosed of one face, or many!"
+    },
+    {
+        "id": "what_svg",
+        "question": "Strictly under the classifications of Blender nomenclature, what does an SVG graphic become when imported into Blender?",
+        "answers": [
+            "Curve",
+            "Vector Data",
+            "Mesh",
+            "Text"
+        ],
+        "explanation": "Blender is fully capable of rendering most any types of vector-based imagery, but any such information is always referred to as a Curve object. Curves comprise imported SVG images, Grease Pencil drawings, and of course, can be used in general modelling just like mesh, text, or any other primitives."
+    },
+    {
+        "id": "yesno_sculpt_resolution",
+        "question": "Is it true that a mesh MUST be subdivided adequitely to allow for greater detail and resolution when sculpting?",
+        "answers": [
+            "No",
+            "Yes"
+        ],
+        "explanation": "A powerful sculpting tool anyone wanting to sculpt in Blender should know is Dyntopo. Enabling it while sculpting will dynamically retopologize your mesh as you sculpt onto it. It makes it easier to jump straight into a sculpt without extra preparation and estimation of what resolution you'd need the makeup of your model to be. It's best applied when sculpting on models which you haven't yet properly retopologized, as while it greatly improves the sculpting experience, you will quickly notice it doesn't create the cleanest topology."
+    },
+    {
+        "id": "what_view_layer",
+        "question": "What is a View Layer (also called a Render Layer)?",
+        "answers": [
+            "A reference of specifically-chosen collections or objects which will render separately from other view layers",
+            "A render pass that contains information such as depth, normal, diffuse, or any other single piece of camera-captured data in a scene",
+            "A reference image or movie overlayed on a camera's view, set from within the camera's settings",
+            "A part of a composition, such as the foreground or any incremental part of a complete scene as observed from the camera"
+        ],
+        "explanation": "View Layers are a handy way to divide up your scene into parts that can be rendered separately and later re-combined into the complete composition. For example, a scene of a character standing in an environment can be split into two View Layers, one for the character and one for the background. This allows you to use Blender's compositing compositing workspace to color grade, transform, add visual effects, and more to either the character or environment individually (or even between them). You can also render each as separate files and reconstruct the full composition in another software if you prefer editing the complete composition in a dedicated video editor or other tools."
+    },
+    {
+        "id": "what_graph_editor",
+        "question": "What does the Graph Editor show?",
+        "answers": [
+            "The motion paths for each value of a keyframe within an animation",
+            "A simulation of a specified equation, similar to a graphing calculator",
+            "The keyframes of an animation laid out on a single-axis timeline",
+            "A 2D-style vector workspace for working with curves or other 2D-based artwork"
+        ],
+        "explanation": "The Graph Editor shows the motion paths of each keyframe, split into points and lines for each value being changed by a keyframe (e.g. X, Y, and Z vlaues each get their own motion line). The Graph Editor is hard to read at first, but constantly working with it will show you just how important it is to become familiar with it. Knowing how to modify the motion and tweening of keyframes in the Graph Editor is all you need in order to get that animation looking just right!"
+    },
+    {
+        "id": "what_best_inset_individual_faces",
+        "question": "When selecting multiple connected faces, what is the BEST way to inset each face individually without insetting towards the median center of all of the selected faces?",
+        "answers": [
+            "Press I to inset, then press I again",
+            "Press I to inset, Left-Click to raise the Ajust Last Operation menu, then check \"Individual\"",
+            "Select only one face, inset, then individually select each additional face and press Shift+R to repeat the inset",
+            "Select one face at a time, inset, and repeat for all faces one by one"
+        ],
+        "explanation": "Each of these approaches technically work, but sometimes, the simplest solution is the fastest and most effective. Pressing I twice when insetting a contiguous cluster of faces will swap between insetting each individual face towards its center and insetting them all towards their median point between them all. Note that Blender remembers your choice since double-tapping I only toggles the \"Individual\" checkbox in the operator settings for insetting (as hinted by one of the answers). Because Blender retains the last state an operator was in when you last used it in the current project's session, it will keep that checkbox in whatever state you left it in next time you inset within the same project and session (reopening the project and/or restarting Blender resets this)."
+    }
+]

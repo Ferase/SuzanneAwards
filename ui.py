@@ -10,6 +10,8 @@ from . import toast
 from . import sound
 from . import playtime
 from . import collectibles
+from . import question
+from .events import AchievementEvent
 from .achievements._base import BlenderAchievement, AchievementKind
 
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "assets")
@@ -169,7 +171,7 @@ def _collectible_icon_id(instance: collectibles.SuzanneCollectible) -> int:
     return 0
 
 def _draw_collectible_tile(layout: bpy.types.UILayout, instance: collectibles.SuzanneCollectible, points: int) -> None:
-    """Draw one tile: large icon on top, clickable name and status buttons below."""
+    """Draw a collectible tile for slotting into the N-Panel UI."""
 
     box = layout.box()
     col = box.column(align=True)
@@ -202,6 +204,8 @@ def _draw_collectible_tile(layout: bpy.types.UILayout, instance: collectibles.Su
     op.collectible_id = instance.id
 
 def _draw_collectibles_panel(layout: bpy.types.UILayout) -> None:
+    """Draw the collections section of the N-Panel UI."""
+
     header, body = layout.panel("suzanne_awards_collectibles", default_closed=True)
     header.label(text="Collectibles")
 
@@ -222,6 +226,49 @@ def _draw_collectibles_panel(layout: bpy.types.UILayout) -> None:
         right = split.column()
         if i + 1 < len(items):
             _draw_collectible_tile(right, items[i + 1], exp.points)
+
+
+
+def _draw_daily_questions(layout: bpy.types.UILayout) -> None:
+    """Draw the daily questions section of the N-Panel UI."""
+
+    box = layout.box()
+
+    box.label(text="Daily Question")
+
+    if question.has_answered_today():
+        box.label(text="Already answered today. Come back tomorrow!")
+        return
+
+    ready = question.is_available()
+    if ready:
+        box.label(text=f"Answer today's question and earn {question.EXP_GAIN} EXP!")
+    else:
+        box.label(text="Today's question isn't ready yet. Check back later!")
+
+    row = box.row()
+    row.enabled = ready
+    row.operator("suzanneawards.question", text="See Today's Question")
+
+    box.label(text=f"Total questions answered: {question.dqs_answered}")
+    box.label(text=f"Total correct answers: {question.dqs_answered_correct}")
+
+def _draw_question_popup(self, context: bpy.types.Context) -> None:
+    """Draw the daily question popup."""
+
+    layout = self.layout
+    current = question.get_todays_question()
+    if current is None:
+        return
+
+    question.wrapped_label(layout, current.question)
+    layout.separator()
+
+    col = layout.column(align=True)
+    col.scale_y = 1.3
+    for key, text in question.get_shuffled(current):
+        op = col.operator(SUZANNEAWARDS_OT_answer_question.bl_idname, text=text)
+        op.answer_key = key
 
 
 
@@ -332,6 +379,125 @@ class SUZANNEAWARDS_OT_boostbtn(bpy.types.Operator):
 
 
 
+class SUZANNEAWARDS_OT_question(bpy.types.Operator):
+    """Opens the question dialog."""
+
+    bl_idname = "suzanneawards.question"
+    bl_label = "Daily Question"
+    bl_description = "Answer today's question"
+    bl_options = {"INTERNAL"}
+
+    def invoke(self, context: bpy.types.Context, event):
+        if question.get_todays_question() is None or question.has_answered_today() or not question.can_answer_now():
+            return {"CANCELLED"}
+
+        sound.play_question_sound(sound.QuestionSoundType.ASK)
+
+        context.window_manager.popup_menu(_draw_question_popup, title="Daily Question")
+        return {"FINISHED"}
+
+    def execute(self, context):
+        return {"FINISHED"}
+
+    def draw(self, context):
+        layout = self.layout
+        current = question.get_todays_question()
+        if current is None:
+            return
+
+        question.wrapped_label(layout, current.question)
+        layout.separator()
+
+        col = layout.column(align=True)
+        col.scale_y = 1.3
+        for key, text in question.get_shuffled(current):
+            op = col.operator(SUZANNEAWARDS_OT_answer_question.bl_idname, text=text)
+            op.answer_key = key
+
+class SUZANNEAWARDS_OT_answer_question(bpy.types.Operator):
+    """Grades the clicked answer, then opens the result popup."""
+
+    bl_idname = "suzanneawards.answer_question"
+    bl_label = "Answer"
+    bl_options = {"INTERNAL"}
+
+    answer_key: bpy.props.IntProperty()
+
+    def execute(self, context: bpy.types.Context):
+        current = question.get_todays_question()
+        if current is None or question.has_answered_today():
+            return {"CANCELLED"}
+
+        question.submit_answer(current, self.answer_key)
+
+        if question.last_result.get("correct"):
+            sound.play_question_sound(sound.QuestionSoundType.CORRECT)
+        else:
+            sound.play_question_sound(sound.QuestionSoundType.INCORRECT)
+
+        bpy.app.timers.register(_show_result_popup, first_interval=0.0)
+
+        for window in context.window_manager.windows:
+            for area in window.screen.areas:
+                area.tag_redraw()
+
+        return {"FINISHED"}
+
+    def draw(self, context: bpy.types.Context):
+        layout = self.layout
+        result = question.last_result
+
+        if result.get("correct"):
+            layout.label(text="Correct! Great work!", icon="CHECKMARK")
+        else:
+            layout.label(text="Sorry, that's incorrect!", icon="CANCEL")
+            question.wrapped_label(layout, f"You chose: {result.get('chosen', '')}")
+            question.wrapped_label(layout, "Correct: " + " / ".join(result.get("correct_texts", [])))
+
+        layout.separator()
+        question.wrapped_label(layout, result.get("explanation", ""))
+
+def _show_result_popup() -> None:
+    bpy.ops.suzanneawards.question_result("INVOKE_DEFAULT")
+
+class SUZANNEAWARDS_OT_question_result(bpy.types.Operator):
+    bl_idname = "suzanneawards.question_result"
+    bl_label = "Result"
+    bl_options = {"INTERNAL"}
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_popup(self, width=420)
+
+    def execute(self, context):
+        return {"FINISHED"}
+
+    def draw(self, context):
+        layout = self.layout
+        result = question.last_result
+
+        if result.get("correct"):
+            layout.label(text="Correct!", icon="CHECKMARK")
+        else:
+            layout.label(text="Incorrect", icon="CANCEL")
+            question.wrapped_label(layout, f"You chose: {result.get('chosen', '')}")
+            question.wrapped_label(layout, "Correct: " + " / ".join(result.get("correct_texts", [])))
+
+        # Emit an event for the daily question
+        # Find a better way to do this, this shouldn't be called here
+        manager.handle_event(AchievementEvent(
+            "question",
+            properties={
+                "correct": result.get("correct"),
+                "total_answered": question.dqs_answered,
+                "total_answered_correct": question.dqs_answered_correct,
+            }
+        ))
+
+        layout.separator()
+        question.wrapped_label(layout, result.get("explanation", ""))
+
+
+
 class SUZANNEAWARDS_PT_panel(bpy.types.Panel):
     bl_label = "Achievements"
     bl_space_type = "VIEW_3D"
@@ -374,6 +540,9 @@ class SUZANNEAWARDS_PT_panel(bpy.types.Panel):
         if manager.DEBUG:
             _add_debug_controls(layout)
 
+        # Daily questions
+        _draw_daily_questions(layout)
+
         # Collapsable section for collectibles
         _draw_collectibles_panel(layout)
 
@@ -394,6 +563,9 @@ class SUZANNEAWARDS_PT_panel(bpy.types.Panel):
 
 
 classes = (
+    SUZANNEAWARDS_OT_question,
+    SUZANNEAWARDS_OT_answer_question,
+    SUZANNEAWARDS_OT_question_result,
     SUZANNEAWARDS_OT_collectible,
     SUZANNEAWARDS_OT_boostbtn,
     SUZANNEAWARDS_OT_skip_boost,

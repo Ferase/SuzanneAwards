@@ -6,8 +6,8 @@ Subsystem that operates the sound cues performed by the addon.
 
 import bpy
 import aud
-
 import os
+from enum import StrEnum
 
 from . import manager
 from . import preferences
@@ -24,11 +24,21 @@ LEVELUP_SOUNDS_PATH: str = os.path.join(BASE_SOUNDS_PATH, "levelup")
 DEFAULT_SOUND_UNLOCK_DAILY: str = os.path.join(DEFAULT_SOUNDS_PATH, "unlock_daily.wav")
 DEFAULT_SOUND_UNLOCK_GLOBAL: str = os.path.join(DEFAULT_SOUNDS_PATH, "unlock_global.wav")
 DEFAULT_SOUND_BOOST: str = os.path.join(DEFAULT_SOUNDS_PATH, "boost.wav")
-DEFAULT_SOUND_COLLECTIBLE: str = os.path.join(DEFAULT_SOUNDS_PATH, "collectible.wav")
+DEFAULT_SOUND_COLLECTIBLE: str = os.path.join(DEFAULT_SOUNDS_PATH, "collectible_short.wav")
+
+QUESTION_SOUND_PATH: str = os.path.join(BASE_SOUNDS_PATH, "question")
 
 # Playback device, created lazily on first use
 _device = None
 _handle = None
+
+
+
+class QuestionSoundType(StrEnum):
+    AVAILABLE = "available"
+    ASK = "ask"
+    CORRECT = "correct"
+    INCORRECT = "incorrect"
 
 
 
@@ -86,6 +96,12 @@ def play_collectible_sound() -> None:
 
     # Play the sound
     _play_sound(DEFAULT_SOUND_COLLECTIBLE)
+
+def play_question_sound(type: QuestionSoundType) -> None:
+    """Plays a question sound."""
+
+    # Play the sound
+    _play_sound(os.path.join(QUESTION_SOUND_PATH, f"question_{type}.wav"))
 
 
 

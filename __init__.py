@@ -11,6 +11,7 @@ from . import sound
 from . import daily
 from . import ui
 from . import collectibles
+from . import question
 
 from .sources import operator_poll
 from .sources import undo_redo_watch
@@ -19,7 +20,22 @@ from .sources import render_watch
 from .sources import keyframes_watch
 
 # Modules to initialize
-_modules = (preferences, playtime, ui, toast, sound, operator_poll, undo_redo_watch, file_watch, render_watch, keyframes_watch)
+_modules = (
+    # Subsystems
+    preferences,
+    playtime,
+    ui,
+    toast,
+    sound,
+    question,
+
+    # Watchers
+    operator_poll,
+    undo_redo_watch,
+    file_watch,
+    render_watch,
+    keyframes_watch
+)
 
 
 
@@ -35,6 +51,8 @@ def register():
     daily.load()
     collectibles.init_collectibles()
     collectibles.load()
+    question.init_questions()
+    question.load()
 
     # Initialize all achievements
     manager.init_achievements()

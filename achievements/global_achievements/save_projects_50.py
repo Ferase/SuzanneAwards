@@ -14,7 +14,7 @@ class SaveProjects50(GlobalAchievement):
     def __init__(self) -> None:
         super().__init__()
         self.count = self.INIT_VALUE
-        self.goal = 250
+        self.goal = 50
 
     def triggered(self, event: AchievementEvent) -> None:
         if event.type != "file_save":

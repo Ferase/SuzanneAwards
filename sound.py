@@ -32,6 +32,8 @@ QUESTION_SOUND_PATH: str = os.path.join(BASE_SOUNDS_PATH, "question")
 _device = None
 _handle = None
 
+_should_block_new_sounds: bool = False
+
 
 
 class QuestionSoundType(StrEnum):
@@ -57,6 +59,10 @@ def _get_device() -> None:
 def _play_sound(path: str) -> None:
     global _handle
 
+    # If sounds are blocked, skip
+    if _should_block_new_sounds:
+        return
+
     # Load the sound
     sound = aud.Sound(path)
 
@@ -65,6 +71,15 @@ def _play_sound(path: str) -> None:
 
     # Set the volume
     _handle.volume = preferences.get_prefs().volume
+
+def _block_sounds(enable: bool) -> None:
+    global _should_block_new_sounds
+
+    _should_block_new_sounds = enable
+
+def _block_sounds_for_seconds(seconds: float) -> None:
+    _block_sounds(True)
+    bpy.app.timers.register(lambda: _block_sounds(False), first_interval=seconds)
 
 def play_unlock_sound(instance: BlenderAchievement) -> None:
     """Plays the achievement unlock sound. If a custom unlock sound exists, play that instead."""
@@ -103,7 +118,8 @@ def play_question_sound(type: QuestionSoundType) -> None:
     # Play the sound
     _play_sound(os.path.join(QUESTION_SOUND_PATH, f"question_{type}.wav"))
 
-
+    # Block other sounds temporarily to give questions priority
+    _block_sounds_for_seconds(2.0)
 
 def _pick_levelup_sound(current_level: int) -> str:
     """Picks which level up sound to play based on the player's level."""
